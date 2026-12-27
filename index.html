@@ -4803,6 +4803,163 @@
       padding: 4px 0 !important;
     }
   }
+  /* ============================================================
+   FIX: SINGLE CLEAN QR VIEWFINDER (HIDE HTML5-QRCODE INNER BOX!)
+   ============================================================ */
+  #qr-reader {
+    border: none !important;
+    width: 100% !important;
+    height: 100% !important;
+  }
+  #qr-reader > div,
+  #qr-shaded-region {
+    display: none !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+  #qr-reader video {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    display: block !important;
+  }
+
+  /* ============================================================
+   HIDE "DOWNLOAD APP" LINK INSIDE THE INSTALLED ANDROID APK
+   ============================================================ */
+  body.prs-apk-mode .apk-download-only {
+    display: none !important;
+  }
+
+  /* ============================================================
+   DARK MODE HIGH-CONTRAST POLISH (NO INVISIBLE TEXT!)
+   ============================================================ */
+  [data-theme="dark"] .card,
+  [data-theme="dark"] .kpi-card:not(.kpi-networth),
+  [data-theme="dark"] .filters-bar,
+  [data-theme="dark"] .mobile-tx-card,
+  [data-theme="dark"] .upi-sheet-panel,
+  [data-theme="dark"] .modal-container {
+    background: #111827 !important;
+    color: #F1F5F9 !important;
+    border-color: rgba(255, 255, 255, 0.09) !important;
+  }
+  [data-theme="dark"] .modal-header,
+  [data-theme="dark"] .modal-footer {
+    background: #0F172A !important;
+    border-color: rgba(255, 255, 255, 0.08) !important;
+    color: #F8FAFC !important;
+  }
+  [data-theme="dark"] .modal-title,
+  [data-theme="dark"] .card-title,
+  [data-theme="dark"] .section-title,
+  [data-theme="dark"] .kpi-value,
+  [data-theme="dark"] .mtx-title,
+  [data-theme="dark"] .tx-pill-title,
+  [data-theme="dark"] h1,
+  [data-theme="dark"] h2,
+  [data-theme="dark"] h3,
+  [data-theme="dark"] h4 {
+    color: #F8FAFC !important;
+  }
+  [data-theme="dark"] .form-label,
+  [data-theme="dark"] .mtx-chip,
+  [data-theme="dark"] .tx-pill-meta,
+  [data-theme="dark"] .kpi-subtext,
+  [data-theme="dark"] .upi-field-label,
+  [data-theme="dark"] p {
+    color: #CBD5E1 !important;
+  }
+  [data-theme="dark"] .form-control,
+  [data-theme="dark"] input,
+  [data-theme="dark"] select,
+  [data-theme="dark"] textarea,
+  [data-theme="dark"] .upi-dropdown,
+  [data-theme="dark"] .upi-note-wrap,
+  [data-theme="dark"] .ts-control,
+  [data-theme="dark"] .ts-dropdown {
+    background: #1E293B !important;
+    color: #F8FAFC !important;
+    border-color: rgba(255, 255, 255, 0.14) !important;
+  }
+  [data-theme="dark"] .ts-control input,
+  [data-theme="dark"] .ts-dropdown .option {
+    color: #F8FAFC !important;
+    background: #1E293B !important;
+  }
+  [data-theme="dark"] .ts-dropdown .option.active,
+  [data-theme="dark"] .ts-dropdown .option:hover {
+    background: #334155 !important;
+    color: #FFFFFF !important;
+  }
+  [data-theme="dark"] .transaction-type-tabs,
+  [data-theme="dark"] .transfer-dest-tabs {
+    background: #1E293B !important;
+    border-color: rgba(255, 255, 255, 0.1) !important;
+  }
+  [data-theme="dark"] .sliding-pill,
+  [data-theme="dark"] .dest-sliding-pill {
+    background: #334155 !important;
+  }
+  [data-theme="dark"] .analysis-tab:not(.active),
+  [data-theme="dark"] .type-tab:not(.active),
+  [data-theme="dark"] .dest-tab {
+    color: #CBD5E1 !important;
+  }
+  [data-theme="dark"] .btn-secondary {
+    background: #1E293B !important;
+    color: #F8FAFC !important;
+    border-color: rgba(255, 255, 255, 0.14) !important;
+  }
+  [data-theme="dark"] .recent-merchants-bar,
+  [data-theme="dark"] .upi-action-card:not(.upi-action-primary),
+  [data-theme="dark"] .tx-pill-item,
+  [data-theme="dark"] .upi-confirm-card {
+    background: #1E293B !important;
+    border-color: rgba(255, 255, 255, 0.08) !important;
+    color: #F8FAFC !important;
+  }
+  [data-theme="dark"] #monthly-analysis-table th {
+    background: #1E293B !important;
+    color: #E2E8F0 !important;
+  }
+  [data-theme="dark"] #monthly-analysis-table td {
+    color: #F1F5F9 !important;
+    background: #111827 !important;
+    border-color: rgba(255, 255, 255, 0.07) !important;
+  }
+  [data-theme="dark"] .cat-legend-item {
+    background: #1E293B !important;
+  }
+  [data-theme="dark"] .cat-legend-name {
+    color: #F1F5F9 !important;
+  }
+  [data-theme="dark"] .amount-chip {
+    background: #1E293B !important;
+    color: #F1F5F9 !important;
+    border-color: rgba(255, 255, 255, 0.12) !important;
+  }
+  [data-theme="dark"] .upi-note-input,
+  [data-theme="dark"] .upi-name-input,
+  [data-theme="dark"] .upi-id-input,
+  [data-theme="dark"] .upi-amount-input {
+    color: #F8FAFC !important;
+    background: transparent !important;
+  }
+  [data-theme="dark"] .upi-amount-hero {
+    background: #1E293B !important;
+  }
+  [data-theme="dark"] .mtx-act-btn {
+    background: #1E293B !important;
+    border-color: rgba(255, 255, 255, 0.12) !important;
+  }
+  [data-theme="dark"] .modal-container .text-slate-900,
+  [data-theme="dark"] .modal-container .text-gray-800 {
+    color: #F8FAFC !important;
+  }
+  [data-theme="dark"] ::placeholder {
+    color: #94A3B8 !important;
+  }
 </style>
   <link rel="manifest" href="./manifest.json">
   <meta name="theme-color" content="#0F172A">
@@ -4930,7 +5087,7 @@
                         <i class="fa-solid fa-qrcode"></i><span>Scan &amp; Pay</span>
                         <span class="nav-badge-new">UPI</span>
                     </a>
-                    <a href="https://github.com/technojanlogy/prs-qr-scanner/releases/download/latest/PRS-Expense-Scanner.apk" target="_blank" rel="noopener noreferrer" class="nav-item">
+                    <a href="https://github.com/technojanlogy/prs-qr-scanner/releases/download/latest/PRS-Expense-Scanner.apk" target="_blank" rel="noopener noreferrer" class="nav-item apk-download-only">
                         <i class="fa-brands fa-android" style="color: #34D399;"></i><span>Download App</span>
                         <span class="nav-badge-new" style="background: linear-gradient(135deg, #059669, #10B981);">APK</span>
                     </a>
@@ -5590,7 +5747,7 @@
                                 <button class="btn btn-secondary" onclick="document.getElementById('mpin-overlay').style.display='flex'; document.querySelectorAll('.mpin-container').forEach(el => el.style.display='none'); document.getElementById('reset-mpin-screen').style.display='block'; document.getElementById('app-content').style.display='none'; document.getElementById('reset-digit-1').focus();">Change MPIN</button>
                             </div>
                             <hr style="border:0; border-top: 1px solid var(--border-color); margin: 24px 0;">
-                            <div class="form-group">
+                            <div class="form-group apk-download-only">
                                 <label class="form-label">Android App (APK)</label>
                                 <p style="font-size:0.875rem; color:var(--text-secondary); margin-bottom: 12px;">Install the native Android APK for instant <b>live camera QR scanning</b> &amp; UPI auto-entry.</p>
                                 <a href="https://github.com/technojanlogy/prs-qr-scanner/releases/download/latest/PRS-Expense-Scanner.apk" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="display:inline-flex; align-items:center; gap:8px; text-decoration:none;">
@@ -5931,9 +6088,6 @@
                 <div style="display: flex; flex-direction: column; gap: 10px;">
                     <a href="https://technojanlogy.github.io/prs-qr-scanner/" target="_blank" rel="noopener noreferrer" class="upi-btn-primary full-w" style="text-decoration: none;">
                         <i class="fa-solid fa-camera"></i> Open Live QR Scanner
-                    </a>
-                    <a href="https://github.com/technojanlogy/prs-qr-scanner/releases/download/latest/PRS-Expense-Scanner.apk" target="_blank" rel="noopener noreferrer" class="upi-btn-secondary full-w" style="text-decoration: none; background: rgba(16,185,129,0.18); color: #6EE7B7; border-color: rgba(52,211,153,0.4);">
-                        <i class="fa-brands fa-android"></i> Download Android App (APK)
                     </a>
                     <label class="upi-btn-secondary full-w" for="qr-native-cam-input" style="cursor: pointer; background: rgba(255,255,255,0.12); color: #fff; border-color: rgba(255,255,255,0.2);">
                         <i class="fa-solid fa-image"></i> Quick Snap / Gallery QR
@@ -6373,9 +6527,124 @@
   };
 
   document.addEventListener('DOMContentLoaded', () => {
+    document.body.classList.add('prs-apk-mode');
     if (!getConfig().token) {
       setTimeout(() => showApkConnectOverlay(), 80);
     }
+
+    // ---------- SMART ANDROID BACK BUTTON (NO ACCIDENTAL APP CLOSE!) ----------
+    function handleBackAction() {
+      const qr = document.getElementById('qr-scanner-overlay');
+      if (qr && qr.style.display !== 'none') {
+        if (typeof closeQRScanner === 'function') closeQRScanner();
+        return true;
+      }
+      const successSheet = document.getElementById('upi-success-sheet');
+      if (successSheet && successSheet.style.display !== 'none') {
+        if (typeof closeUPISuccessSheet === 'function') closeUPISuccessSheet();
+        return true;
+      }
+      const confirmSheet = document.getElementById('upi-confirm-sheet');
+      if (confirmSheet && confirmSheet.style.display !== 'none') {
+        if (typeof cancelPendingUPIPayment === 'function') cancelPendingUPIPayment();
+        return true;
+      }
+      const paySheet = document.getElementById('upi-pay-sheet');
+      if (paySheet && paySheet.style.display !== 'none') {
+        if (typeof closeUPISheet === 'function') closeUPISheet();
+        return true;
+      }
+      const txnModal = document.getElementById('add-transaction-form');
+      if (txnModal && !txnModal.classList.contains('hidden')) {
+        if (typeof hideAddTransactionForm === 'function') hideAddTransactionForm();
+        return true;
+      }
+      const accModal = document.getElementById('add-account-form');
+      if (accModal && !accModal.classList.contains('hidden')) {
+        if (typeof hideAddAccountForm === 'function') hideAddAccountForm();
+        return true;
+      }
+      const bdgModal = document.getElementById('add-budget-form');
+      if (bdgModal && !bdgModal.classList.contains('hidden')) {
+        bdgModal.classList.add('hidden');
+        bdgModal.classList.remove('active');
+        return true;
+      }
+      const sidebar = document.getElementById('sidebar');
+      if (sidebar && sidebar.classList.contains('mobile-open')) {
+        sidebar.classList.remove('mobile-open');
+        return true;
+      }
+      const activeSection = document.querySelector('.section.active');
+      if (activeSection && activeSection.id !== 'dashboard-section') {
+        if (typeof showSection === 'function') showSection('dashboard', document.querySelectorAll('.nav-item')[0]);
+        if (typeof updateBottomNav === 'function') updateBottomNav(document.getElementById('bnav-home'));
+        return true;
+      }
+      return false;
+    }
+
+    // Hook Capacitor native hardware back button (if present)
+    try {
+      const capApp = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+      if (capApp && typeof capApp.addListener === 'function') {
+        capApp.addListener('backButton', () => {
+          const handled = handleBackAction();
+          if (!handled) {
+            if (window.confirm('Close PRS Expense app?')) {
+              capApp.exitApp();
+            }
+          }
+        });
+      }
+    } catch (e) {}
+
+    // Browser / WebView history fallback
+    try {
+      history.pushState({ prs: 1 }, '');
+      window.addEventListener('popstate', () => {
+        const handled = handleBackAction();
+        if (handled) {
+          history.pushState({ prs: 1 }, '');
+        }
+      });
+    } catch (e) {}
+
+    // ---------- NATIVE ANDROID FINGERPRINT OVERRIDE ----------
+    const origBioLogin = window.loginWithBiometric;
+    window.loginWithBiometric = async function() {
+      const bio = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.NativeBiometric;
+      const msg = document.getElementById('login-mpin-message');
+      if (bio && typeof bio.verifyIdentity === 'function') {
+        try {
+          const avail = await bio.isAvailable();
+          if (!avail || !avail.isAvailable) {
+            if (msg) msg.innerHTML = '<div style="color:#FCD34D; font-size:0.8rem;">Phone fingerprint setup nahi hai — PIN use karein.</div>';
+            return;
+          }
+          await bio.verifyIdentity({
+            reason: 'Unlock PRS Expense Tracker',
+            title: 'Fingerprint Unlock',
+            subtitle: 'Verify your identity to open your finance tracker'
+          });
+          localStorage.setItem('prs_native_bio_enabled_v1', '1');
+          const lbl = document.getElementById('biometric-btn-label');
+          if (lbl) lbl.textContent = 'Unlock with Fingerprint';
+          if (typeof hapticTap === 'function') hapticTap([18, 30, 18]);
+          if (msg) msg.innerHTML = '<div style="color:var(--mint); font-weight:700;">Unlocked with Fingerprint!</div>';
+          setTimeout(() => {
+            document.getElementById('mpin-overlay').style.display = 'none';
+            document.getElementById('app-content').style.display = 'flex';
+            if (typeof initializeApp === 'function') initializeApp();
+          }, 160);
+          return;
+        } catch (err) {
+          if (msg) msg.innerHTML = '<div style="color:#FCD34D; font-size:0.8rem;">Fingerprint cancelled — apna 4-digit PIN daalein.</div>';
+          return;
+        }
+      }
+      if (typeof origBioLogin === 'function') return origBioLogin();
+    };
   });
 })();
 </script>
@@ -10961,6 +11230,8 @@ function openQRScanner() {
 }
 
 function isInsideSandboxedIframe() {
+    // Inside our standalone native Android APK, NEVER treat as sandboxed iframe!
+    if (window.__PRS_STANDALONE_APK__) return false;
     try {
         return window.self !== window.top || /googleusercontent\.com/i.test(window.location.hostname || '');
     } catch (e) {
@@ -11007,8 +11278,7 @@ async function startQRCamera() {
     }
 
     const config = {
-        fps: 12,
-        qrbox: { width: 250, height: 250 },
+        fps: 14,
         aspectRatio: 1.0,
         disableFlip: false
     };
@@ -11705,6 +11975,13 @@ async function initBiometricLoginUI() {
     // Hide cleanly inside Google Apps Script sandboxed iframe where WebAuthn is blocked
     if (typeof isInsideSandboxedIframe === 'function' && isInsideSandboxedIframe()) {
         btn.style.display = 'none';
+        return;
+    }
+    // Always show native Fingerprint button inside our Android APK!
+    if (window.__PRS_STANDALONE_APK__) {
+        btn.style.display = 'flex';
+        const enabled = localStorage.getItem('prs_native_bio_enabled_v1') === '1' || !!localStorage.getItem(BIO_CRED_KEY);
+        if (lbl) lbl.textContent = enabled ? 'Unlock with Fingerprint' : 'Enable Fingerprint Unlock';
         return;
     }
     const available = await isBiometricAvailable();
