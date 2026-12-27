@@ -197,7 +197,7 @@
       <img src="./icon.svg" class="logo" alt="PRS">
       <h1>Secure Live QR Scanner</h1>
       <p class="sub">Apna Google Apps Script <b>/exec</b> URL aur <b>Private API Secret Key</b> daalein. Real live camera bina snap ke chalega — aur aapka data 100% protected rahega!</p>
-      <input id="gas-url-input" class="url-in" type="url" placeholder="https://script.google.com/macros/s/.../exec">
+      <input id="gas-url-input" class="url-in" type="url" value="https://script.google.com/macros/s/AKfycbwlfgNUIDrXRf-h2KQAkYVHXDWAm_HJoPc7LdnY5me8Aqm0Eza0H-jLdRht4saDYy-Lxg/exec" placeholder="https://script.google.com/macros/s/.../exec">
       <input id="gas-key-input" class="url-in" type="password" placeholder="Private API Key (Sheet menu → View Private API Key)">
       <button class="btn-primary" onclick="saveAndConnect()"><i class="fa-solid fa-lock"></i> Verify &amp; Start Live Scan</button>
     </div>
@@ -325,7 +325,8 @@
   const LAST_ACC_KEY = 'prs_upi_last_account_v1';
   const LAST_APP_KEY = 'prs_upi_last_app_v1';
 
-  let gasUrl = localStorage.getItem(URL_KEY) || '';
+  const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbwlfgNUIDrXRf-h2KQAkYVHXDWAm_HJoPc7LdnY5me8Aqm0Eza0H-jLdRht4saDYy-Lxg/exec';
+  let gasUrl = localStorage.getItem(URL_KEY) || DEFAULT_GAS_URL;
   let apiKey = localStorage.getItem(API_KEY_STORAGE) || '';
   let scanner = null;
   let facing = 'environment';
