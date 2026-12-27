@@ -1,0 +1,18 @@
+{
+  "name": "PRS Expense — Smart UPI Finance",
+  "short_name": "PRS Expense",
+  "description": "Scan any UPI QR, pay instantly, and auto-record every expense to Google Sheets.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0F1117",
+  "theme_color": "#4F46E5",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
