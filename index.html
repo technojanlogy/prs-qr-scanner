@@ -164,10 +164,16 @@
     }
     .chip.active { background: rgba(99,102,241,0.22); border-color: #818CF8; color: #C7D2FE; }
     .note-in {
-      width: 100%; padding: 11px 14px; border-radius: 14px; margin-top: 10px;
-      border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.05);
-      color: #fff; font-size: 0.88rem; font-family: inherit; outline: none;
+      width: 100%; padding: 12px 14px; border-radius: 14px; margin-top: 10px;
+      border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.06);
+      color: #fff; font-size: 0.9rem; font-family: inherit; outline: none;
     }
+    .dd {
+      width: 100%; padding: 12px 14px; border-radius: 14px;
+      border: 1.5px solid rgba(255,255,255,0.14); background: #0B1120;
+      color: #F8FAFC; font-size: 0.92rem; font-weight: 600; font-family: inherit; outline: none;
+    }
+    .dd:focus { border-color: #818CF8; }
     .footer-btns { display: flex; gap: 10px; margin-top: 16px; }
     .toast {
       position: fixed; top: 18px; left: 50%; transform: translateX(-50%);
@@ -263,20 +269,20 @@
       </div>
 
       <div class="label">Category</div>
-      <div id="p-cats" class="chips"></div>
+      <select id="p-cats" class="dd" onchange="selCat=this.value"></select>
 
       <div class="label">Bank Account (Only Bank)</div>
-      <div id="p-accs" class="chips"></div>
+      <select id="p-accs" class="dd" onchange="selAccId=this.value; localStorage.setItem(LAST_ACC_KEY,this.value);"></select>
 
       <div class="label">Open With UPI App</div>
-      <div id="p-apps" class="chips">
-        <button type="button" class="chip active" data-app="any" onclick="pickApp('any',this)">Any UPI</button>
-        <button type="button" class="chip" data-app="cred" onclick="pickApp('cred',this)">CRED</button>
-        <button type="button" class="chip" data-app="gpay" onclick="pickApp('gpay',this)">GPay</button>
-        <button type="button" class="chip" data-app="phonepe" onclick="pickApp('phonepe',this)">PhonePe</button>
-        <button type="button" class="chip" data-app="paytm" onclick="pickApp('paytm',this)">Paytm</button>
-        <button type="button" class="chip" data-app="bhim" onclick="pickApp('bhim',this)">BHIM</button>
-      </div>
+      <select id="p-apps" class="dd" onchange="selApp=this.value; localStorage.setItem(LAST_APP_KEY,this.value);">
+        <option value="any">Any UPI App (Chooser)</option>
+        <option value="cred">CRED</option>
+        <option value="gpay">Google Pay (GPay)</option>
+        <option value="phonepe">PhonePe</option>
+        <option value="paytm">Paytm</option>
+        <option value="bhim">BHIM UPI</option>
+      </select>
 
       <input id="p-note" class="note-in" placeholder="Note / description (UPI app me fill hoga)">
 
@@ -532,19 +538,19 @@
 
     selCat = suggestCat(upi.pn, upi.tn);
     document.getElementById('p-cats').innerHTML = categories.map(c =>
-      `<button type="button" class="chip ${c === selCat ? 'active' : ''}" onclick="pickCat('${c.replace(/'/g,"\\'")}',this)">${c}</button>`
+      `<option value="${c.replace(/"/g,'&quot;')}" ${c === selCat ? 'selected' : ''}>${c}</option>`
     ).join('');
 
     const savedAcc = localStorage.getItem(LAST_ACC_KEY);
     selAccId = accounts.some(a => a.id === savedAcc) ? savedAcc : (accounts[0] ? accounts[0].id : '');
     document.getElementById('p-accs').innerHTML = accounts.length
       ? accounts.map(a => {
-          const l4 = a.accountNumber ? ` ••${String(a.accountNumber).slice(-4)}` : '';
-          return `<button type="button" class="chip ${a.id === selAccId ? 'active' : ''}" onclick="pickAcc('${a.id}',this)">${a.name}${l4}</button>`;
+          const l4 = a.accountNumber ? ` ••••${String(a.accountNumber).slice(-4)}` : '';
+          return `<option value="${a.id}" ${a.id === selAccId ? 'selected' : ''}>${a.name}${l4}</option>`;
         }).join('')
-      : `<span style="font-size:0.8rem;color:#94A3B8;">Add a Bank Account in dashboard first</span>`;
+      : `<option value="">Add a Bank Account in dashboard first</option>`;
 
-    document.querySelectorAll('#p-apps .chip').forEach(el => el.classList.toggle('active', el.dataset.app === selApp));
+    document.getElementById('p-apps').value = selApp || 'any';
     document.getElementById('pay-backdrop').classList.add('show');
   }
 
