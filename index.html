@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0F172A">
+  <title>PRS Expense — Live UPI Scan &amp; Pay</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #05070E;
+      color: #F8FAFC;
+      min-height: 100vh;
+      overflow-x: hidden;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    .screen { display: none; min-height: 100vh; flex-direction: column; }
+    .screen.active { display: flex; }
+
+    /* Setup Screen */
+    .setup-wrap {
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: radial-gradient(circle at top, #1E1B4B 0%, #090D16 65%);
+    }
+    .card {
+      width: 100%; max-width: 420px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 28px; padding: 28px 24px;
+      backdrop-filter: blur(18px); text-align: center;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+    }
+    .logo { width: 72px; height: 72px; border-radius: 20px; margin: 0 auto 14px; display: block; }
+    h1 { font-size: 1.5rem; font-weight: 800; }
+    .sub { color: rgba(248,250,252,0.7); font-size: 0.88rem; margin: 8px 0 20px; line-height: 1.5; }
+    input.url-in {
+      width: 100%; padding: 14px 16px; border-radius: 16px;
+      border: 1.5px solid rgba(255,255,255,0.16); background: rgba(15,17,23,0.8);
+      color: #fff; font-size: 0.88rem; font-family: inherit; outline: none; margin-bottom: 12px;
+    }
+    input.url-in:focus { border-color: #818CF8; }
+    .btn-primary {
+      width: 100%; padding: 14px 18px; border-radius: 16px; border: none;
+      background: linear-gradient(135deg, #4F46E5, #6366F1, #8B5CF6);
+      color: #fff; font-size: 0.96rem; font-weight: 700; font-family: inherit; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      box-shadow: 0 10px 24px rgba(99,102,241,0.35);
+    }
+    .btn-secondary {
+      width: 100%; padding: 13px 16px; border-radius: 16px;
+      border: 1px solid rgba(255,255,255,0.16); background: rgba(255,255,255,0.08);
+      color: #fff; font-size: 0.9rem; font-weight: 700; font-family: inherit; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    }
+
+    /* Live Scanner */
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 18px; position: relative; z-index: 10;
+      background: linear-gradient(180deg, rgba(5,7,14,0.9), transparent);
+    }
+    .icon-btn {
+      width: 42px; height: 42px; border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.16); background: rgba(255,255,255,0.1);
+      color: #fff; font-size: 1rem; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .icon-btn.on { background: #F59E0B; color: #111827; border-color: #FCD34D; }
+    .title-pill { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 1rem; }
+    .title-pill i { color: #34D399; }
+
+    .viewport { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    #reader { width: 100%; height: 100%; }
+    #reader video { width: 100% !important; height: 100% !important; object-fit: cover !important; }
+    .frame-overlay {
+      position: absolute; inset: 0; pointer-events: none;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      background: radial-gradient(circle at center, transparent 145px, rgba(5,7,14,0.6) 250px);
+    }
+    .scan-box {
+      position: relative; width: min(72vw, 268px); height: min(72vw, 268px);
+      border-radius: 26px; overflow: hidden;
+    }
+    .c { position: absolute; width: 34px; height: 34px; border: 0 solid #818CF8; }
+    .tl { top: 0; left: 0; border-top-width: 4px; border-left-width: 4px; border-top-left-radius: 20px; }
+    .tr { top: 0; right: 0; border-top-width: 4px; border-right-width: 4px; border-top-right-radius: 20px; }
+    .bl { bottom: 0; left: 0; border-bottom-width: 4px; border-left-width: 4px; border-bottom-left-radius: 20px; }
+    .br { bottom: 0; right: 0; border-bottom-width: 4px; border-right-width: 4px; border-bottom-right-radius: 20px; }
+    .laser {
+      position: absolute; left: 14px; right: 14px; height: 3px; border-radius: 999px;
+      background: linear-gradient(90deg, transparent, #818CF8, #34D399, #818CF8, transparent);
+      animation: scan 2s ease-in-out infinite;
+      box-shadow: 0 0 18px rgba(99,102,241,0.9);
+    }
+    @keyframes scan { 0%,100% { top: 14px; } 50% { top: calc(100% - 17px); } }
+    .hint { margin-top: 18px; font-size: 0.88rem; color: rgba(255,255,255,0.9); text-align: center; padding: 0 20px; }
+    .bottom-bar {
+      padding: 16px 20px 26px; position: relative; z-index: 10;
+      background: linear-gradient(0deg, rgba(5,7,14,0.96) 65%, transparent);
+      display: flex; justify-content: space-around; gap: 10px;
+    }
+    .act {
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      background: none; border: none; color: rgba(255,255,255,0.88);
+      font-size: 0.74rem; font-weight: 600; font-family: inherit; cursor: pointer;
+    }
+    .act-icon {
+      width: 50px; height: 50px; border-radius: 17px;
+      background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.16);
+      display: flex; align-items: center; justify-content: center; font-size: 1.15rem;
+    }
+
+    /* Bottom Sheet */
+    .backdrop {
+      position: fixed; inset: 0; z-index: 50;
+      background: rgba(15,23,42,0.72); backdrop-filter: blur(8px);
+      display: none; align-items: flex-end; justify-content: center;
+    }
+    .backdrop.show { display: flex; }
+    .sheet {
+      width: 100%; max-width: 480px; max-height: 92vh;
+      background: #111827; color: #F8FAFC;
+      border-radius: 28px 28px 0 0; overflow-y: auto;
+      padding: 16px 20px 24px; border: 1px solid rgba(255,255,255,0.08);
+    }
+    .handle { width: 40px; height: 4px; border-radius: 999px; background: rgba(255,255,255,0.2); margin: 0 auto 14px; }
+    .merchant-row { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+    .avatar {
+      width: 46px; height: 46px; border-radius: 15px;
+      background: linear-gradient(135deg, #4F46E5, #8B5CF6);
+      font-size: 1.2rem; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .m-input {
+      width: 100%; background: transparent; border: none; color: #fff; font-family: inherit; outline: none;
+    }
+    .m-name { font-size: 1.05rem; font-weight: 700; }
+    .m-id { font-size: 0.78rem; color: #94A3B8; margin-top: 2px; }
+    .amt-box {
+      display: flex; align-items: center; justify-content: center; gap: 4px;
+      background: rgba(255,255,255,0.06); border: 2px solid rgba(99,102,241,0.35);
+      border-radius: 20px; padding: 12px; margin-bottom: 12px;
+    }
+    .amt-sym { font-size: 1.9rem; font-weight: 800; color: #818CF8; }
+    .amt-in {
+      width: 170px; background: transparent; border: none; color: #fff;
+      font-size: 2.2rem; font-weight: 800; font-family: inherit; text-align: center; outline: none;
+    }
+    .label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #94A3B8; margin: 12px 0 7px; }
+    .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+    .chips::-webkit-scrollbar { display: none; }
+    .chip {
+      padding: 8px 13px; border-radius: 13px; white-space: nowrap; flex-shrink: 0;
+      border: 1.5px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.05);
+      color: #E2E8F0; font-size: 0.8rem; font-weight: 600; font-family: inherit; cursor: pointer;
+    }
+    .chip.active { background: rgba(99,102,241,0.22); border-color: #818CF8; color: #C7D2FE; }
+    .note-in {
+      width: 100%; padding: 11px 14px; border-radius: 14px; margin-top: 10px;
+      border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.05);
+      color: #fff; font-size: 0.88rem; font-family: inherit; outline: none;
+    }
+    .footer-btns { display: flex; gap: 10px; margin-top: 16px; }
+    .toast {
+      position: fixed; top: 18px; left: 50%; transform: translateX(-50%);
+      z-index: 100; padding: 10px 18px; border-radius: 999px;
+      background: #1E293B; color: #fff; font-size: 0.84rem; font-weight: 600;
+      border: 1px solid rgba(255,255,255,0.14); display: none;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+    }
+    .toast.show { display: block; }
+    .receipt-card { background: rgba(255,255,255,0.06); border-radius: 18px; padding: 12px 16px; margin: 14px 0; }
+    .r-row { display: flex; justify-content: space-between; padding: 7px 0; font-size: 0.86rem; border-bottom: 1px dashed rgba(255,255,255,0.12); }
+    .r-row:last-child { border-bottom: none; }
+    .r-row span { color: #94A3B8; }
+    .ok-circle {
+      width: 68px; height: 68px; border-radius: 50%; margin: 6px auto 12px;
+      background: linear-gradient(135deg, #10B981, #059669);
+      display: flex; align-items: center; justify-content: center; font-size: 1.9rem;
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+
+  <!-- SETUP SCREEN -->
+  <section id="setup-screen" class="screen setup-wrap">
+    <div class="card">
+      <img src="./icon.svg" class="logo" alt="PRS">
+      <h1>Secure Live QR Scanner</h1>
+      <p class="sub">Apna Google Apps Script <b>/exec</b> URL aur <b>Private API Secret Key</b> daalein. Real live camera bina snap ke chalega — aur aapka data 100% protected rahega!</p>
+      <input id="gas-url-input" class="url-in" type="url" placeholder="https://script.google.com/macros/s/.../exec">
+      <input id="gas-key-input" class="url-in" type="password" placeholder="Private API Key (Sheet menu → View Private API Key)">
+      <button class="btn-primary" onclick="saveAndConnect()"><i class="fa-solid fa-lock"></i> Verify &amp; Start Live Scan</button>
+    </div>
+  </section>
+
+  <!-- LIVE SCANNER SCREEN -->
+  <section id="scanner-screen" class="screen">
+    <div class="topbar">
+      <button class="icon-btn" onclick="openDashboard()" title="Open Full Dashboard"><i class="fa-solid fa-chart-pie"></i></button>
+      <div class="title-pill"><i class="fa-solid fa-shield-halved"></i><span>Scan &amp; Pay</span></div>
+      <button class="icon-btn" id="torch-btn" onclick="toggleTorch()" title="Flashlight"><i class="fa-solid fa-bolt"></i></button>
+    </div>
+
+    <div class="viewport">
+      <div id="reader"></div>
+      <div class="frame-overlay">
+        <div class="scan-box">
+          <span class="c tl"></span><span class="c tr"></span>
+          <span class="c bl"></span><span class="c br"></span>
+          <div class="laser"></div>
+        </div>
+        <p class="hint" id="scan-hint">Point camera at any UPI QR code</p>
+      </div>
+    </div>
+
+    <div class="bottom-bar">
+      <label class="act" for="gallery-in">
+        <div class="act-icon"><i class="fa-regular fa-image"></i></div>
+        <span>Gallery</span>
+        <input id="gallery-in" type="file" accept="image/*" style="display:none;" onchange="decodeFile(event)">
+      </label>
+      <button class="act" onclick="flipCamera()">
+        <div class="act-icon"><i class="fa-solid fa-camera-rotate"></i></div>
+        <span>Flip</span>
+      </button>
+      <button class="act" onclick="openPaySheet({pa:'',pn:'',am:'',tn:''})">
+        <div class="act-icon"><i class="fa-solid fa-at"></i></div>
+        <span>UPI ID</span>
+      </button>
+      <button class="act" onclick="resetGasUrl()">
+        <div class="act-icon"><i class="fa-solid fa-gear"></i></div>
+        <span>URL</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- PAY SHEET -->
+  <div id="pay-backdrop" class="backdrop" onclick="if(event.target===this) closePaySheet()">
+    <div class="sheet">
+      <div class="handle"></div>
+      <div class="merchant-row">
+        <div class="avatar" id="p-avatar">M</div>
+        <div style="flex:1; min-width:0;">
+          <input id="p-name" class="m-input m-name" placeholder="Merchant / Person Name">
+          <input id="p-id" class="m-input m-id" placeholder="UPI ID (e.g. name@okicici)">
+        </div>
+        <button class="icon-btn" style="width:34px;height:34px;" onclick="closePaySheet()"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div class="amt-box">
+        <span class="amt-sym">₹</span>
+        <input id="p-amt" class="amt-in" type="number" step="0.01" inputmode="decimal" placeholder="0">
+      </div>
+
+      <div class="label">Category</div>
+      <div id="p-cats" class="chips"></div>
+
+      <div class="label">Bank Account (Only Bank)</div>
+      <div id="p-accs" class="chips"></div>
+
+      <div class="label">Open With UPI App</div>
+      <div id="p-apps" class="chips">
+        <button type="button" class="chip active" data-app="any" onclick="pickApp('any',this)">Any UPI</button>
+        <button type="button" class="chip" data-app="cred" onclick="pickApp('cred',this)">CRED</button>
+        <button type="button" class="chip" data-app="gpay" onclick="pickApp('gpay',this)">GPay</button>
+        <button type="button" class="chip" data-app="phonepe" onclick="pickApp('phonepe',this)">PhonePe</button>
+        <button type="button" class="chip" data-app="paytm" onclick="pickApp('paytm',this)">Paytm</button>
+        <button type="button" class="chip" data-app="bhim" onclick="pickApp('bhim',this)">BHIM</button>
+      </div>
+
+      <input id="p-note" class="note-in" placeholder="Note / description (UPI app me fill hoga)">
+
+      <div class="footer-btns">
+        <button class="btn-secondary" style="flex:1;" onclick="saveOnly()">Save Only</button>
+        <button class="btn-primary" style="flex:1.6;" onclick="payAndSave()"><i class="fa-solid fa-paper-plane"></i> Pay &amp; Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONFIRM SHEET -->
+  <div id="confirm-backdrop" class="backdrop">
+    <div class="sheet" style="text-align:center;">
+      <div class="handle"></div>
+      <h2 style="font-size:1.3rem;font-weight:800;">Payment Ho Gaya?</h2>
+      <div class="receipt-card">
+        <div class="r-row"><span>Merchant</span><strong id="c-name">-</strong></div>
+        <div class="r-row"><span>Amount</span><strong id="c-amt" style="color:#FB7185;">-</strong></div>
+        <div class="r-row"><span>Category</span><strong id="c-cat">-</strong></div>
+        <div class="r-row"><span>Ref / UTR #</span><input id="c-ref" style="background:transparent;border:1px solid rgba(255,255,255,0.2);border-radius:8px;color:#fff;padding:4px 8px;text-align:right;width:145px;font-family:inherit;font-size:0.8rem;"></div>
+      </div>
+      <button class="btn-primary" onclick="confirmSave()"><i class="fa-solid fa-circle-check"></i> Yes, Payment Done — Save</button>
+      <button class="btn-secondary" style="margin-top:8px;border:none;color:#FB7185;" onclick="cancelConfirm()">Failed / Cancel</button>
+    </div>
+  </div>
+
+  <!-- SUCCESS SHEET -->
+  <div id="success-backdrop" class="backdrop">
+    <div class="sheet" style="text-align:center;">
+      <div class="ok-circle"><i class="fa-solid fa-check"></i></div>
+      <h2 style="font-size:1.35rem;font-weight:800;">Payment Successful!</h2>
+      <div id="s-amt" style="font-size:2rem;font-weight:800;color:#34D399;margin:6px 0;">₹0</div>
+      <div class="receipt-card">
+        <div class="r-row"><span>Paid To</span><strong id="s-name">-</strong></div>
+        <div class="r-row"><span>Category</span><strong id="s-cat">-</strong></div>
+        <div class="r-row"><span>Account</span><strong id="s-acc">-</strong></div>
+        <div class="r-row"><span>Txn / UTR #</span><strong id="s-ref" style="color:#818CF8;">-</strong></div>
+      </div>
+      <button class="btn-primary" onclick="closeSuccess()"><i class="fa-solid fa-qrcode"></i> Scan Next QR</button>
+    </div>
+  </div>
+
+<script>
+  const URL_KEY = 'prs_gas_webapp_url_v1';
+  const API_KEY_STORAGE = 'prs_gas_api_key_v1';
+  const LAST_ACC_KEY = 'prs_upi_last_account_v1';
+  const LAST_APP_KEY = 'prs_upi_last_app_v1';
+
+  let gasUrl = localStorage.getItem(URL_KEY) || '';
+  let apiKey = localStorage.getItem(API_KEY_STORAGE) || '';
+  let scanner = null;
+  let facing = 'environment';
+  let torchOn = false;
+  let scanLocked = false;
+  let accounts = [];
+  let categories = ['Food & Dining', 'Groceries', 'Transport', 'Bills & Utilities', 'Shopping', 'Health', 'Other'];
+  let selCat = '';
+  let selAccId = '';
+  let selApp = localStorage.getItem(LAST_APP_KEY) || 'any';
+  let pending = null;
+  let waitingReturn = false;
+
+  function toast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.classList.add('show');
+    clearTimeout(t._tm); t._tm = setTimeout(() => t.classList.remove('show'), 2600);
+  }
+
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  }
+
+  async function saveAndConnect() {
+    const val = (document.getElementById('gas-url-input').value || '').trim();
+    const key = (document.getElementById('gas-key-input').value || '').trim();
+    if (!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec/i.test(val)) {
+      return toast('Valid Apps Script /exec URL daalo');
+    }
+    if (!key) {
+      return toast('Private API Secret Key daalo');
+    }
+    toast('Verifying private key...');
+    try {
+      const check = await fetch(`${val}?action=ping&token=${encodeURIComponent(key)}`).then(r => r.json());
+      if (!check || !check.success) {
+        return toast((check && check.error) || 'Invalid API Key!');
+      }
+      gasUrl = val;
+      apiKey = key;
+      localStorage.setItem(URL_KEY, val);
+      localStorage.setItem(API_KEY_STORAGE, key);
+      await bootScanner();
+    } catch (e) {
+      toast('Connection failed — check deployment URL');
+    }
+  }
+
+  function resetGasUrl() {
+    stopCam();
+    document.getElementById('gas-url-input').value = gasUrl;
+    document.getElementById('gas-key-input').value = apiKey;
+    showScreen('setup-screen');
+  }
+
+  function openDashboard() {
+    if (gasUrl) window.location.href = gasUrl;
+  }
+
+  async function fetchBackendData() {
+    try {
+      const tok = encodeURIComponent(apiKey);
+      const [accRes, catRes] = await Promise.all([
+        fetch(`${gasUrl}?action=getAccounts&token=${tok}`).then(r => r.json()),
+        fetch(`${gasUrl}?action=getCategories&type=Expense&token=${tok}`).then(r => r.json())
+      ]);
+      if (accRes && accRes.success === false && /unauthorized/i.test(accRes.error || '')) {
+        toast('API Key expired/invalid — re-enter key');
+        return resetGasUrl();
+      }
+      if (Array.isArray(accRes)) {
+        const inc = ['savings', 'current', 'bank', 'salary'];
+        const exc = ['fixed deposit','fd','recurring','rd','insurance','lic','policy','home','loan','emi','investment','sip','mutual fund','gold','stock','ppf','epf','nps','credit card','card','wallet','cash'];
+        accounts = accRes.filter(a => {
+          const hay = `${a.type || ''} ${a.name || ''}`.toLowerCase();
+          if (exc.some(k => k.length <= 3 ? new RegExp(`\\b${k}\\b`).test(hay) : hay.includes(k))) return false;
+          return inc.some(t => hay.includes(t));
+        });
+      }
+      if (Array.isArray(catRes) && catRes.length > 0) {
+        categories = Array.from(new Set(catRes.map(c => c.name || c).filter(Boolean)));
+      }
+    } catch (e) {
+      console.warn('Backend load warning:', e);
+      toast('Accounts load me issue — check /exec access (Anyone)');
+    }
+  }
+
+  async function bootScanner() {
+    showScreen('scanner-screen');
+    fetchBackendData();
+    await startCam();
+  }
+
+  async function startCam() {
+    const hint = document.getElementById('scan-hint');
+    try {
+      await stopCam();
+      scanner = new Html5Qrcode('reader');
+      const cfg = { fps: 14, qrbox: { width: 240, height: 240 }, aspectRatio: 1.0 };
+      try {
+        await scanner.start({ facingMode: facing }, cfg, onScan, () => {});
+      } catch (e1) {
+        const cams = await Html5Qrcode.getCameras();
+        if (cams && cams.length) await scanner.start(cams[0].id, cfg, onScan, () => {});
+        else throw e1;
+      }
+      hint.textContent = 'Point camera at any UPI QR code';
+    } catch (err) {
+      hint.textContent = `Camera error (${err && err.name || 'Blocked'}) — tap Allow in browser lock icon`;
+    }
+  }
+
+  async function stopCam() {
+    if (scanner) {
+      try { if (scanner.isScanning) await scanner.stop(); scanner.clear(); } catch (e) {}
+      scanner = null;
+    }
+    torchOn = false;
+  }
+
+  async function flipCamera() {
+    facing = facing === 'environment' ? 'user' : 'environment';
+    await startCam();
+  }
+
+  async function toggleTorch() {
+    if (!scanner || !scanner.isScanning) return;
+    try {
+      torchOn = !torchOn;
+      await scanner.applyVideoConstraints({ advanced: [{ torch: torchOn }] });
+      document.getElementById('torch-btn').classList.toggle('on', torchOn);
+    } catch (e) { toast('Flashlight not supported'); }
+  }
+
+  async function decodeFile(e) {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    try {
+      await stopCam();
+      const fs = new Html5Qrcode('reader');
+      const txt = await fs.scanFile(f, true);
+      fs.clear();
+      onScan(txt);
+    } catch (err) {
+      toast('No UPI QR found in image');
+      startCam();
+    } finally { e.target.value = ''; }
+  }
+
+  function parseUPI(raw) {
+    const t = String(raw || '').trim();
+    if (/^upi:\/\/pay/i.test(t)) {
+      const p = new URLSearchParams(t.slice(t.indexOf('?') + 1));
+      const pa = (p.get('pa') || '').trim();
+      if (!pa) return null;
+      return {
+        pa, pn: (p.get('pn') || pa.split('@')[0]).replace(/\+/g, ' ').trim(),
+        am: p.get('am') ? String(parseFloat(p.get('am')) || '') : '',
+        tn: (p.get('tn') || '').replace(/\+/g, ' ').trim()
+      };
+    }
+    if (/^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+$/.test(t)) return { pa: t, pn: t.split('@')[0], am: '', tn: '' };
+    return null;
+  }
+
+  async function onScan(text) {
+    if (scanLocked) return;
+    const upi = parseUPI(text);
+    if (!upi) return toast('Not a UPI QR code');
+    scanLocked = true;
+    if (navigator.vibrate) navigator.vibrate([25, 35, 25]);
+    await stopCam();
+    openPaySheet(upi);
+  }
+
+  function suggestCat(name = '', note = '') {
+    const h = `${name} ${note}`.toLowerCase();
+    const map = [
+      [['zomato','swiggy','chai','tea','coffee','cafe','food','restaurant','pizza','dhaba'], ['food','dining']],
+      [['blinkit','zepto','dmart','kirana','grocery','mart','milk','sabji'], ['grocer','food']],
+      [['uber','ola','rapido','metro','petrol','fuel','auto','cab','rail'], ['transport','travel','fuel']],
+      [['jio','airtel','recharge','electricity','bill','wifi','gas'], ['bill','utilit','recharge']],
+      [['amazon','flipkart','myntra','meesho','shop'], ['shop']],
+      [['apollo','pharma','medical','clinic','doctor','hospital'], ['health','medic']]
+    ];
+    for (const [words, hints] of map) {
+      if (words.some(w => h.includes(w))) {
+        const m = categories.find(c => hints.some(x => c.toLowerCase().includes(x)));
+        if (m) return m;
+      }
+    }
+    return categories[0] || 'Other';
+  }
+
+  function openPaySheet(upi) {
+    document.getElementById('p-name').value = upi.pn || '';
+    document.getElementById('p-id').value = upi.pa || '';
+    document.getElementById('p-amt').value = upi.am || '';
+    document.getElementById('p-note').value = upi.tn || '';
+    document.getElementById('p-avatar').textContent = (upi.pn || upi.pa || 'M')[0].toUpperCase();
+
+    selCat = suggestCat(upi.pn, upi.tn);
+    document.getElementById('p-cats').innerHTML = categories.map(c =>
+      `<button type="button" class="chip ${c === selCat ? 'active' : ''}" onclick="pickCat('${c.replace(/'/g,"\\'")}',this)">${c}</button>`
+    ).join('');
+
+    const savedAcc = localStorage.getItem(LAST_ACC_KEY);
+    selAccId = accounts.some(a => a.id === savedAcc) ? savedAcc : (accounts[0] ? accounts[0].id : '');
+    document.getElementById('p-accs').innerHTML = accounts.length
+      ? accounts.map(a => {
+          const l4 = a.accountNumber ? ` ••${String(a.accountNumber).slice(-4)}` : '';
+          return `<button type="button" class="chip ${a.id === selAccId ? 'active' : ''}" onclick="pickAcc('${a.id}',this)">${a.name}${l4}</button>`;
+        }).join('')
+      : `<span style="font-size:0.8rem;color:#94A3B8;">Add a Bank Account in dashboard first</span>`;
+
+    document.querySelectorAll('#p-apps .chip').forEach(el => el.classList.toggle('active', el.dataset.app === selApp));
+    document.getElementById('pay-backdrop').classList.add('show');
+  }
+
+  function closePaySheet() {
+    document.getElementById('pay-backdrop').classList.remove('show');
+    scanLocked = false;
+    startCam();
+  }
+
+  function pickCat(c, el) { selCat = c; document.querySelectorAll('#p-cats .chip').forEach(x => x.classList.remove('active')); el.classList.add('active'); }
+  function pickAcc(id, el) { selAccId = id; localStorage.setItem(LAST_ACC_KEY, id); document.querySelectorAll('#p-accs .chip').forEach(x => x.classList.remove('active')); el.classList.add('active'); }
+  function pickApp(app, el) { selApp = app; localStorage.setItem(LAST_APP_KEY, app); document.querySelectorAll('#p-apps .chip').forEach(x => x.classList.remove('active')); el.classList.add('active'); }
+
+  function genRef() { return 'PRS' + Date.now().toString(36).toUpperCase() + Math.floor(100 + Math.random() * 900); }
+
+  function collect() {
+    const amt = parseFloat(document.getElementById('p-amt').value);
+    if (!amt || amt <= 0) { toast('Enter valid amount'); return null; }
+    if (!selAccId) { toast('Select a Bank Account'); return null; }
+    const pn = document.getElementById('p-name').value.trim() || 'UPI Payment';
+    const pa = document.getElementById('p-id').value.trim();
+    const note = document.getElementById('p-note').value.trim();
+    return {
+      pn, pa, amt, note, cat: selCat, accId: selAccId, ref: genRef(),
+      date: new Date().toISOString().slice(0, 10)
+    };
+  }
+
+  function payAndSave() {
+    const d = collect();
+    if (!d) return;
+    if (!d.pa) return toast('Enter UPI ID or tap Save Only');
+    pending = d; waitingReturn = true;
+    const qs = new URLSearchParams({ pa: d.pa, pn: d.pn, am: d.amt.toFixed(2), cu: 'INR', tn: d.note || d.cat, tr: d.ref }).toString();
+    const link = selApp === 'cred' ? `credpay://upi/pay?${qs}`
+      : selApp === 'gpay' ? `tez://upi/pay?${qs}`
+      : selApp === 'phonepe' ? `phonepe://pay?${qs}`
+      : selApp === 'paytm' ? `paytmmp://pay?${qs}`
+      : selApp === 'bhim' ? `bhim://upi/pay?${qs}`
+      : `upi://pay?${qs}`;
+    const chosenAcc = accounts.find(a => a.id === d.accId);
+    if (chosenAcc) {
+      const l4 = chosenAcc.accountNumber ? ` ••••${String(chosenAcc.accountNumber).slice(-4)}` : '';
+      toast(`Pick ${chosenAcc.name}${l4} on payment screen!`);
+    }
+    document.getElementById('pay-backdrop').classList.remove('show');
+    window.location.href = link;
+    setTimeout(() => { if (waitingReturn && pending) showConfirm(pending); }, 1800);
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && waitingReturn && pending) showConfirm(pending);
+  });
+
+  function showConfirm(d) {
+    waitingReturn = false;
+    document.getElementById('c-name').textContent = d.pn;
+    document.getElementById('c-amt').textContent = `₹${d.amt.toFixed(2)}`;
+    document.getElementById('c-cat').textContent = d.cat;
+    document.getElementById('c-ref').value = d.ref;
+    document.getElementById('confirm-backdrop').classList.add('show');
+  }
+
+  function confirmSave() {
+    if (!pending) return;
+    pending.ref = document.getElementById('c-ref').value.trim() || pending.ref;
+    const d = pending; pending = null;
+    document.getElementById('confirm-backdrop').classList.remove('show');
+    saveToSheet(d);
+  }
+
+  function cancelConfirm() {
+    pending = null; waitingReturn = false;
+    document.getElementById('confirm-backdrop').classList.remove('show');
+    scanLocked = false; startCam();
+  }
+
+  function saveOnly() {
+    const d = collect();
+    if (!d) return;
+    document.getElementById('pay-backdrop').classList.remove('show');
+    saveToSheet(d);
+  }
+
+  async function saveToSheet(d) {
+    toast('Saving to Google Sheet...');
+    const desc = [d.pn, d.note, d.pa ? `[${d.pa}]` : '', `[Ref: ${d.ref}]`].filter(Boolean).join(' • ');
+    try {
+      await fetch(gasUrl, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: 'addTransaction',
+          token: apiKey,
+          data: { accountId: d.accId, type: 'Expense', category: d.cat, amount: d.amt, date: d.date, description: desc }
+        })
+      });
+      const acc = accounts.find(a => a.id === d.accId);
+      document.getElementById('s-amt').textContent = `₹${d.amt.toFixed(2)}`;
+      document.getElementById('s-name').textContent = d.pn;
+      document.getElementById('s-cat').textContent = d.cat;
+      document.getElementById('s-acc').textContent = acc ? acc.name : 'Bank';
+      document.getElementById('s-ref').textContent = d.ref;
+      document.getElementById('success-backdrop').classList.add('show');
+    } catch (e) {
+      toast('Network error — please retry');
+      scanLocked = false; startCam();
+    }
+  }
+
+  function closeSuccess() {
+    document.getElementById('success-backdrop').classList.remove('show');
+    scanLocked = false; startCam();
+  }
+
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+  if (gasUrl && apiKey) bootScanner(); else showScreen('setup-screen');
+</script>
+</body>
+</html>
