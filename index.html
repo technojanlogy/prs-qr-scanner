@@ -4992,6 +4992,34 @@
     background: var(--sidebar-hover) !important;
     color: #FFFFFF !important;
   }
+  .more-grid-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 16px 8px;
+    border-radius: 16px;
+    background: var(--bg-hover);
+    border: 1px solid var(--border);
+    color: var(--text-primary);
+    text-decoration: none;
+    font-size: 0.76rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.14s ease, background 0.15s ease;
+  }
+  .more-grid-tile i { font-size: 1.35rem; }
+  .more-grid-tile:active { transform: scale(0.95); }
+  .more-tile-danger {
+    background: var(--rose-light);
+    color: var(--rose);
+    border-color: rgba(225, 29, 72, 0.2);
+  }
+  .sidebar.mobile-open {
+    overflow-y: auto !important;
+    pointer-events: auto !important;
+  }
 </style>
   <link rel="manifest" href="./manifest.json">
   <meta name="theme-color" content="#0F172A">
@@ -5873,40 +5901,40 @@
             </nav>
             
             <!-- More Bottom Sheet -->
-            <div id="more-sheet" class="fixed inset-0 z-[1001] hidden flex items-end justify-center bg-black/60 backdrop-blur-sm transition-opacity" onclick="if(event.target === this) { this.classList.add('hidden'); this.classList.remove('flex'); }">
-                <div class="w-full max-w-lg rounded-t-3xl shadow-2xl overflow-hidden border-t border-white/20 animate-[slideUp_0.3s_ease-out]">
-                    <div class="p-4 border-b border-gray-200 dark:border-slate-700 flex justify-between items-center bg-gray-50/50 dark:bg-slate-900/50">
-                        <h3 class="text-lg font-bold">More Options</h3>
-                        <button class="p-2 text-gray-500 hover:text-gray-800 dark:hover:text-gray-200 rounded-full hover:bg-gray-200 dark:hover:bg-slate-700 transition" onclick="document.getElementById('more-sheet').classList.add('hidden'); document.getElementById('more-sheet').classList.remove('flex');"><i class="fa-solid fa-xmark"></i></button>
+            <div id="more-sheet" class="fixed inset-0 hidden items-end justify-center bg-black/60 backdrop-blur-sm transition-opacity" style="z-index: 2200;" onclick="if(event.target === this) { closeMoreSheet(); }">
+                <div class="w-full max-w-lg rounded-t-3xl shadow-2xl overflow-hidden border-t border-white/20" style="background: var(--bg-surface); color: var(--text-primary); padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));">
+                    <div class="p-4 flex justify-between items-center" style="border-bottom: 1px solid var(--border);">
+                        <h3 class="text-lg font-bold" style="color: var(--text-primary);">More Options</h3>
+                        <button type="button" class="p-2 rounded-full" style="background: var(--bg-hover); color: var(--text-secondary); border: none; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; cursor: pointer;" onclick="closeMoreSheet()"><i class="fa-solid fa-xmark"></i></button>
                     </div>
-                    <div class="p-4 grid grid-cols-3 gap-3">
-                        <a href="#" class="flex flex-col items-center justify-center gap-2 p-4 rounded-2xl text-gray-700 dark:text-gray-200 bg-blue-50/50 hover:bg-blue-100 dark:bg-slate-700/50 dark:hover:bg-slate-700 transition" onclick="showSection('accounts', null); document.getElementById('more-sheet').classList.add('hidden'); document.getElementById('more-sheet').classList.remove('flex');">
-                            <i class="fa-solid fa-wallet text-2xl text-blue-500"></i> 
-                            <span class="font-semibold text-xs text-center">Accounts</span>
+                    <div class="p-4 grid grid-cols-3 gap-3" style="max-height: 62vh; overflow-y: auto;">
+                        <a href="#" class="more-grid-tile" onclick="showSection('accounts', null); closeMoreSheet(); return false;">
+                            <i class="fa-solid fa-wallet" style="color:#3B82F6;"></i>
+                            <span>Accounts</span>
                         </a>
-                        <a href="#" class="flex flex-col items-center justify-center gap-2 p-4 rounded-2xl text-gray-700 dark:text-gray-200 bg-purple-50/50 hover:bg-purple-100 dark:bg-slate-700/50 dark:hover:bg-slate-700 transition" onclick="showSection('budgets', null); document.getElementById('more-sheet').classList.add('hidden'); document.getElementById('more-sheet').classList.remove('flex');">
-                            <i class="fa-solid fa-bullseye text-2xl text-purple-500"></i> 
-                            <span class="font-semibold text-xs text-center">Budgets</span>
+                        <a href="#" class="more-grid-tile" onclick="showSection('budgets', null); closeMoreSheet(); return false;">
+                            <i class="fa-solid fa-bullseye" style="color:#8B5CF6;"></i>
+                            <span>Budgets</span>
                         </a>
-                        <a href="#" class="flex flex-col items-center justify-center gap-2 p-4 rounded-2xl text-gray-700 dark:text-gray-200 bg-teal-50/50 hover:bg-teal-100 dark:bg-slate-700/50 dark:hover:bg-slate-700 transition" onclick="showSection('monthly', null); document.getElementById('more-sheet').classList.add('hidden'); document.getElementById('more-sheet').classList.remove('flex');">
-                            <i class="fa-regular fa-calendar-check text-2xl text-teal-500"></i> 
-                            <span class="font-semibold text-xs text-center text-nowrap">Monthly</span>
+                        <a href="#" class="more-grid-tile" onclick="showSection('monthly', null); closeMoreSheet(); return false;">
+                            <i class="fa-regular fa-calendar-check" style="color:#14B8A6;"></i>
+                            <span>Monthly</span>
                         </a>
-                        <a href="#" class="flex flex-col items-center justify-center gap-2 p-4 rounded-2xl text-gray-700 dark:text-gray-200 bg-amber-50/50 hover:bg-amber-100 dark:bg-slate-700/50 dark:hover:bg-slate-700 transition" onclick="showSection('analytics', null); document.getElementById('more-sheet').classList.add('hidden'); document.getElementById('more-sheet').classList.remove('flex');">
-                            <i class="fa-solid fa-chart-line text-2xl text-amber-500"></i> 
-                            <span class="font-semibold text-xs text-center">Analytics</span>
+                        <a href="#" class="more-grid-tile" onclick="showSection('analytics', null); closeMoreSheet(); return false;">
+                            <i class="fa-solid fa-chart-line" style="color:#F59E0B;"></i>
+                            <span>Analytics</span>
                         </a>
-                        <a href="#" class="flex flex-col items-center justify-center gap-2 p-4 rounded-2xl text-gray-700 dark:text-gray-200 bg-gray-50 hover:bg-gray-200 dark:bg-slate-700/50 dark:hover:bg-slate-700 transition" onclick="showSection('settings', null); document.getElementById('more-sheet').classList.add('hidden'); document.getElementById('more-sheet').classList.remove('flex');">
-                            <i class="fa-solid fa-gear text-2xl text-gray-500"></i> 
-                            <span class="font-semibold text-xs text-center">Settings</span>
+                        <a href="#" class="more-grid-tile" onclick="showSection('settings', null); closeMoreSheet(); return false;">
+                            <i class="fa-solid fa-gear" style="color:#64748B;"></i>
+                            <span>Settings</span>
                         </a>
-                        <a href="#" class="flex flex-col items-center justify-center gap-2 p-4 rounded-2xl text-gray-700 dark:text-gray-200 bg-indigo-50/50 hover:bg-indigo-100 dark:bg-slate-700/50 dark:hover:bg-slate-700 transition" onclick="showSection('about', null); document.getElementById('more-sheet').classList.add('hidden'); document.getElementById('more-sheet').classList.remove('flex');">
-                            <i class="fa-solid fa-circle-info text-2xl text-indigo-500"></i> 
-                            <span class="font-semibold text-xs text-center">About OS</span>
+                        <a href="#" class="more-grid-tile" onclick="showSection('about', null); closeMoreSheet(); return false;">
+                            <i class="fa-solid fa-circle-info" style="color:#6366F1;"></i>
+                            <span>About OS</span>
                         </a>
-                        <a href="#" class="flex flex-col items-center justify-center gap-2 p-4 rounded-2xl text-red-600 bg-red-50 hover:bg-red-100 dark:bg-red-900/20 transition" onclick="logout()">
-                            <i class="fa-solid fa-arrow-right-from-bracket text-2xl"></i> 
-                            <span class="font-semibold text-xs text-center">Log Out</span>
+                        <a href="#" class="more-grid-tile more-tile-danger" onclick="closeMoreSheet(); logout(); return false;">
+                            <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                            <span>Log Out</span>
                         </a>
                     </div>
                 </div>
@@ -6377,7 +6405,7 @@
             <span>Reports</span>
         </a>
         <!-- More -->
-        <a href="#" class="bottom-nav-item" id="bnav-more" onclick="document.getElementById('sidebar').classList.add('mobile-open'); updateBottomNav(this); return false;">
+        <a href="#" class="bottom-nav-item" id="bnav-more" onclick="openMoreSheet(); updateBottomNav(this); return false;">
             <i class="fa-solid fa-bars"></i>
             <span>More</span>
         </a>
@@ -6616,6 +6644,11 @@
       if (bdgModal && !bdgModal.classList.contains('hidden')) {
         bdgModal.classList.add('hidden');
         bdgModal.classList.remove('active');
+        return true;
+      }
+      const moreSheet = document.getElementById('more-sheet');
+      if (moreSheet && !moreSheet.classList.contains('hidden')) {
+        if (typeof closeMoreSheet === 'function') closeMoreSheet();
         return true;
       }
       const sidebar = document.getElementById('sidebar');
@@ -7049,6 +7082,22 @@ function showSection(sectionId, navElement) {
     }
     if (sectionId === 'analytics') {
         renderAnalytics();
+    }
+}
+
+function openMoreSheet() {
+    const sheet = document.getElementById('more-sheet');
+    if (sheet) {
+        sheet.classList.remove('hidden');
+        sheet.classList.add('flex');
+    }
+}
+
+function closeMoreSheet() {
+    const sheet = document.getElementById('more-sheet');
+    if (sheet) {
+        sheet.classList.add('hidden');
+        sheet.classList.remove('flex');
     }
 }
 
