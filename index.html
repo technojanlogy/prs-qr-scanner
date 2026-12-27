@@ -5875,31 +5875,6 @@
 
             </div> <!-- /page-content -->
             
-            <!-- Mobile Bottom Navigation -->
-            <nav class="mobile-bottom-nav">
-                <a href="#" class="bottom-nav-item active" onclick="switchTab('dashboard', this)">
-                    <i class="fa-solid fa-house"></i>
-                    <span>Home</span>
-                </a>
-                <a href="#" class="bottom-nav-item" onclick="switchTab('transactions', this)">
-                    <i class="fa-solid fa-list-ul"></i>
-                    <span>History</span>
-                </a>
-                <div class="bottom-nav-fab-container">
-                    <button class="bottom-nav-fab" onclick="showAddTransactionForm()">
-                        <i class="fa-solid fa-plus"></i>
-                    </button>
-                </div>
-                <a href="#" class="bottom-nav-item" onclick="switchTab('analytics', this)">
-                    <i class="fa-solid fa-chart-pie"></i>
-                    <span>Reports</span>
-                </a>
-                <a href="#" class="bottom-nav-item" onclick="document.getElementById('more-sheet').classList.remove('hidden'); document.getElementById('more-sheet').classList.add('flex');">
-                    <i class="fa-solid fa-ellipsis"></i>
-                    <span>More</span>
-                </a>
-            </nav>
-            
             <!-- More Bottom Sheet -->
             <div id="more-sheet" class="fixed inset-0 hidden items-end justify-center bg-black/60 backdrop-blur-sm transition-opacity" style="z-index: 2200;" onclick="if(event.target === this) { closeMoreSheet(); }">
                 <div class="w-full max-w-lg rounded-t-3xl shadow-2xl overflow-hidden border-t border-white/20" style="background: var(--bg-surface); color: var(--text-primary); padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));">
@@ -6149,7 +6124,7 @@
                 <h3 id="qr-permission-title">Live QR Scanner Ready</h3>
                 <p id="qr-permission-msg">Google Apps Script iframe me live camera allowed nahi hota. Neeche tap karte hi <b>real live QR scanner</b> (bina photo click kiye) turant khul jayega!</p>
                 <div style="display: flex; flex-direction: column; gap: 10px;">
-                    <a href="https://technojanlogy.github.io/prs-qr-scanner/?scan=1" target="_blank" rel="noopener noreferrer" class="upi-btn-primary full-w" style="text-decoration: none;">
+                    <a href="https://technojanlogy.github.io/prs-qr-scanner/?scan=1" target="_top" rel="noopener noreferrer" class="upi-btn-primary full-w" style="text-decoration: none;">
                         <i class="fa-solid fa-camera"></i> Open Live QR Scanner
                     </a>
                     <label class="upi-btn-secondary full-w" for="qr-native-cam-input" style="cursor: pointer; background: rgba(255,255,255,0.12); color: #fff; border-color: rgba(255,255,255,0.2);">
