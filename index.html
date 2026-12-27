@@ -12062,18 +12062,35 @@ async function initBiometricLoginUI() {
         btn.style.display = 'none';
         return;
     }
-    // Always show native Fingerprint button inside our Android APK!
+
+    const isAutoScan = new URLSearchParams(window.location.search).get('scan') === '1';
+    const hasPin = !!localStorage.getItem('financeTrackerMPIN');
+    if (!hasPin || isAutoScan) return;
+
+    const nativeEnabled = localStorage.getItem('prs_native_bio_enabled_v1') === '1';
+    const webEnabled = !!localStorage.getItem(BIO_CRED_KEY);
+    const bioConfigured = nativeEnabled || webEnabled;
+
+    // Inside our Android APK: show native Fingerprint button cleanly
     if (window.__PRS_STANDALONE_APK__) {
         btn.style.display = 'flex';
-        const enabled = localStorage.getItem('prs_native_bio_enabled_v1') === '1' || !!localStorage.getItem(BIO_CRED_KEY);
-        if (lbl) lbl.textContent = enabled ? 'Unlock with Fingerprint' : 'Enable Fingerprint Unlock';
+        if (lbl) lbl.textContent = bioConfigured ? 'Unlock with Fingerprint' : 'Enable Fingerprint Unlock';
+        // If already configured, auto-open fingerprint prompt immediately (like GPay/PhonePe!)
+        if (bioConfigured) {
+            setTimeout(() => {
+                const overlay = document.getElementById('mpin-overlay');
+                if (overlay && overlay.style.display !== 'none' && typeof loginWithBiometric === 'function') {
+                    loginWithBiometric();
+                }
+            }, 350);
+        }
         return;
     }
+
     const available = await isBiometricAvailable();
-    const hasCred = !!localStorage.getItem(BIO_CRED_KEY);
-    if (available || hasCred) {
+    if (available || bioConfigured) {
         btn.style.display = 'flex';
-        if (lbl) lbl.textContent = hasCred ? 'Unlock with Fingerprint' : 'Enable Fingerprint Unlock';
+        if (lbl) lbl.textContent = bioConfigured ? 'Unlock with Fingerprint' : 'Enable Fingerprint Unlock';
     }
 }
 
