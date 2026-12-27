@@ -6086,7 +6086,7 @@
                 <h3 id="qr-permission-title">Live QR Scanner Ready</h3>
                 <p id="qr-permission-msg">Google Apps Script iframe me live camera allowed nahi hota. Neeche tap karte hi <b>real live QR scanner</b> (bina photo click kiye) turant khul jayega!</p>
                 <div style="display: flex; flex-direction: column; gap: 10px;">
-                    <a href="https://technojanlogy.github.io/prs-qr-scanner/" target="_blank" rel="noopener noreferrer" class="upi-btn-primary full-w" style="text-decoration: none;">
+                    <a href="https://technojanlogy.github.io/prs-qr-scanner/?scan=1" target="_blank" rel="noopener noreferrer" class="upi-btn-primary full-w" style="text-decoration: none;">
                         <i class="fa-solid fa-camera"></i> Open Live QR Scanner
                     </a>
                     <label class="upi-btn-secondary full-w" for="qr-native-cam-input" style="cursor: pointer; background: rgba(255,255,255,0.12); color: #fff; border-color: rgba(255,255,255,0.2);">
@@ -6528,8 +6528,21 @@
 
   document.addEventListener('DOMContentLoaded', () => {
     document.body.classList.add('prs-apk-mode');
+    const urlParams = new URLSearchParams(window.location.search);
+    const wantsAutoScan = urlParams.get('scan') === '1';
+
     if (!getConfig().token) {
       setTimeout(() => showApkConnectOverlay(), 80);
+    } else if (wantsAutoScan) {
+      // Directly launch live camera QR scanner when opened via ?scan=1!
+      setTimeout(() => {
+        const mpin = document.getElementById('mpin-overlay');
+        if (mpin) mpin.style.display = 'none';
+        const app = document.getElementById('app-content');
+        if (app) app.style.display = 'flex';
+        if (typeof initializeApp === 'function') initializeApp();
+        if (typeof openQRScanner === 'function') openQRScanner();
+      }, 280);
     }
 
     // ---------- SMART ANDROID BACK BUTTON (NO ACCIDENTAL APP CLOSE!) ----------
