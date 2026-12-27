@@ -7151,6 +7151,19 @@ function showToast(message, type = 'success') {
 
 // ==================== MPIN AUTHENTICATION SYSTEM ====================
 function initMPINSystem() {
+    // When launched directly via ?scan=1, skip PIN screen and open live camera immediately!
+    try {
+        if (new URLSearchParams(window.location.search).get('scan') === '1') {
+            const overlay = document.getElementById('mpin-overlay');
+            if (overlay) overlay.style.display = 'none';
+            const app = document.getElementById('app-content');
+            if (app) app.style.display = 'flex';
+            if (typeof initializeApp === 'function') initializeApp();
+            setTimeout(() => { if (typeof openQRScanner === 'function') openQRScanner(); }, 180);
+            return;
+        }
+    } catch (e) {}
+
     storedMPIN = localStorage.getItem('financeTrackerMPIN');
     
     if (!storedMPIN) {
