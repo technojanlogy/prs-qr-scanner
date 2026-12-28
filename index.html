@@ -5347,17 +5347,32 @@
     margin-bottom: 4px !important;
   }
   #txn-form .transaction-type-tabs {
+    position: relative !important;
+    overflow: hidden !important;
+    display: flex !important;
+    align-items: center !important;
     margin-bottom: 0 !important;
     padding: 4px !important;
     border-radius: 14px !important;
+    box-sizing: border-box !important;
+  }
+  #txn-form #type-pill {
+    top: 4px !important;
+    bottom: 4px !important;
+    height: calc(100% - 8px) !important;
+    border-radius: 10px !important;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12) !important;
   }
   #txn-form .type-tab {
-    padding: 8px 10px !important;
-    font-size: 0.85rem !important;
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    padding: 8px 6px !important;
+    font-size: 0.84rem !important;
     border-radius: 10px !important;
     border: none !important;
     outline: none !important;
     background: transparent !important;
+    white-space: nowrap !important;
   }
   #txn-form #transfer-to-section {
     padding: 10px 12px !important;
