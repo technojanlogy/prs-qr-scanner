@@ -5021,6 +5021,39 @@
     overflow-y: auto !important;
     pointer-events: auto !important;
   }
+  /* ============================================================
+   CLEAN DEDUPLICATED ACCOUNTS GRID & EQUAL-HEIGHT CARDS
+   ============================================================ */
+  .accounts-grid {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)) !important;
+    gap: 18px !important;
+    align-items: stretch !important;
+  }
+  .account-card.virtual-card::before,
+  .account-card.virtual-card::after {
+    display: none !important;
+    content: none !important;
+  }
+  .account-card.virtual-card {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    min-height: 225px !important;
+    margin: 0 !important;
+    width: 100% !important;
+    max-width: 440px !important;
+  }
+  @media (max-width: 768px) {
+    .accounts-grid {
+      grid-template-columns: 1fr !important;
+      gap: 14px !important;
+    }
+    .account-card.virtual-card {
+      max-width: 100% !important;
+      min-height: 205px !important;
+    }
+  }
 </style>
   <link rel="manifest" href="./manifest.json">
   <meta name="theme-color" content="#0F172A">
