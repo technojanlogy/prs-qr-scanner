@@ -5838,11 +5838,16 @@
                             </div>
                             <hr style="border:0; border-top: 1px solid var(--border-color); margin: 24px 0;">
                             <div class="form-group apk-download-only">
-                                <label class="form-label">Android App (APK)</label>
-                                <p style="font-size:0.875rem; color:var(--text-secondary); margin-bottom: 12px;">Install the native Android APK for instant <b>live camera QR scanning</b> &amp; UPI auto-entry.</p>
-                                <a href="https://github.com/technojanlogy/prs-qr-scanner/releases/download/latest/PRS-Expense-Scanner.apk" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="display:inline-flex; align-items:center; gap:8px; text-decoration:none;">
-                                    <i class="fa-brands fa-android" style="font-size:1.1rem;"></i> Download Android APK (3.6 MB)
-                                </a>
+                                <label class="form-label">Download / Install App</label>
+                                <p style="font-size:0.875rem; color:var(--text-secondary); margin-bottom: 12px;">Install on <b>Android (APK)</b> or <b>PC / Mac (Desktop App)</b> for instant live camera QR scanning &amp; standalone experience.</p>
+                                <div style="display:flex; flex-wrap:wrap; gap:10px;">
+                                    <a href="https://github.com/technojanlogy/prs-qr-scanner/releases/download/latest/PRS-Expense-Scanner.apk" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="display:inline-flex; align-items:center; gap:8px; text-decoration:none;">
+                                        <i class="fa-brands fa-android" style="font-size:1.1rem;"></i> Download Android APK
+                                    </a>
+                                    <button type="button" class="btn btn-secondary" onclick="installDesktopPWA()" style="display:inline-flex; align-items:center; gap:8px;">
+                                        <i class="fa-solid fa-desktop"></i> Install on PC / Browser
+                                    </button>
+                                </div>
                             </div>
                             <hr style="border:0; border-top: 1px solid var(--border-color); margin: 24px 0;">
                             <div class="form-group">
@@ -5865,11 +5870,16 @@
                     
                     <div class="card" style="max-width: 800px; margin: 0 auto; padding: 40px; text-align: center; border-top: 4px solid var(--accent);">
                         <div class="apk-download-only" style="margin-bottom: 24px; padding: 18px; border-radius: 18px; background: var(--brand-surface); border: 1px solid rgba(79,70,229,0.2);">
-                            <div style="font-weight: 700; font-size: 1rem; margin-bottom: 6px; color: var(--text-primary);"><i class="fa-brands fa-android" style="color:#059669; margin-right:6px;"></i> Android App (APK)</div>
-                            <p style="font-size: 0.84rem; color: var(--text-secondary); margin: 0 0 12px;">Install the full native APK for live camera QR scanning &amp; fingerprint unlock.</p>
-                            <a href="https://github.com/technojanlogy/prs-qr-scanner/releases/download/latest/PRS-Expense-Scanner.apk" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="display:inline-flex; align-items:center; gap:8px; text-decoration:none;">
-                                <i class="fa-solid fa-download"></i> Download Android APK (3.6 MB)
-                            </a>
+                            <div style="font-weight: 700; font-size: 1rem; margin-bottom: 6px; color: var(--text-primary);"><i class="fa-solid fa-download" style="color:#059669; margin-right:6px;"></i> Download &amp; Install App</div>
+                            <p style="font-size: 0.84rem; color: var(--text-secondary); margin: 0 0 14px;">Mobile ke liye <b>Android APK</b> ya PC ke liye standalone <b>Desktop App</b> install karein.</p>
+                            <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:10px;">
+                                <a href="https://github.com/technojanlogy/prs-qr-scanner/releases/download/latest/PRS-Expense-Scanner.apk" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="display:inline-flex; align-items:center; gap:8px; text-decoration:none;">
+                                    <i class="fa-brands fa-android"></i> Android APK (3.6 MB)
+                                </a>
+                                <button type="button" class="btn btn-secondary" onclick="installDesktopPWA()" style="display:inline-flex; align-items:center; gap:8px;">
+                                    <i class="fa-solid fa-desktop"></i> Install on PC
+                                </button>
+                            </div>
                         </div>
                         <div style="font-size: 4rem; color: var(--accent); margin-bottom: 20px;">
                             <i class="fa-solid fa-wallet"></i>
@@ -6598,8 +6608,34 @@
     }
   };
 
+  // Capture PWA install prompt for 1-click PC / Browser Desktop App install
+  let deferredInstallPrompt = null;
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+  });
+
+  window.installDesktopPWA = async function() {
+    if (deferredInstallPrompt) {
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      return;
+    }
+    if (typeof showToast === 'function') {
+      showToast('Chrome/Edge address bar ke Install (⊕) icon ya menu → Install app click karein!', 'info');
+    } else {
+      alert('Chrome/Edge address bar ke Install icon ya menu → Install app par click karein.');
+    }
+  };
+
   document.addEventListener('DOMContentLoaded', () => {
-    document.body.classList.add('prs-apk-mode');
+    // Only hide Download/Install buttons inside the REAL native installed Android APK —
+    // keep them visible on PC & Mobile Browsers!
+    const isNativeApk = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
+    if (isNativeApk) {
+      document.body.classList.add('prs-apk-mode');
+    }
     const urlParams = new URLSearchParams(window.location.search);
     const wantsAutoScan = urlParams.get('scan') === '1';
 
