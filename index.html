@@ -5054,6 +5054,41 @@
       min-height: 205px !important;
     }
   }
+  /* ============================================================
+   QR SCANNER ZOOM PILLS (1x / 1.5x / 2x / 3x)
+   ============================================================ */
+  .qr-zoom-bar {
+    margin-top: 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    backdrop-filter: blur(12px);
+    pointer-events: auto;
+  }
+  .qr-zoom-pill {
+    border: none;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.8);
+    font-family: var(--font);
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 6px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .qr-zoom-pill.active {
+    background: #6366F1;
+    color: #FFFFFF;
+    box-shadow: 0 2px 10px rgba(99, 102, 241, 0.5);
+  }
+  #qr-reader video {
+    transition: transform 0.2s ease;
+  }
 </style>
   <link rel="manifest" href="./manifest.json">
   <meta name="theme-color" content="#0F172A">
@@ -6154,11 +6189,11 @@
                     <div class="qr-laser-line"></div>
                 </div>
                 <p class="qr-hint-text" id="qr-status-text">Point camera at any UPI QR code</p>
-                <div class="qr-supported-badges">
-                    <span><i class="fa-solid fa-check-circle"></i> GPay</span>
-                    <span><i class="fa-solid fa-check-circle"></i> PhonePe</span>
-                    <span><i class="fa-solid fa-check-circle"></i> Paytm</span>
-                    <span><i class="fa-solid fa-check-circle"></i> BHIM</span>
+                <div class="qr-zoom-bar" id="qr-zoom-bar">
+                    <button type="button" class="qr-zoom-pill active" onclick="setQRZoom(1, this)">1× </button>
+                    <button type="button" class="qr-zoom-pill" onclick="setQRZoom(1.5, this)">1.5×</button>
+                    <button type="button" class="qr-zoom-pill" onclick="setQRZoom(2, this)">2×</button>
+                    <button type="button" class="qr-zoom-pill" onclick="setQRZoom(3, this)">3×</button>
                 </div>
             </div>
 
@@ -11451,16 +11486,29 @@ async function startQRCamera() {
     }
 
     const config = {
-        fps: 14,
+        fps: 25,
         aspectRatio: 1.0,
-        disableFlip: false
+        disableFlip: false,
+        experimentalFeatures: {
+            useBarCodeDetectorIfSupported: true
+        }
     };
 
     try {
         await stopQRCamera();
-        qrScannerInstance = new Html5Qrcode('qr-reader');
+        qrScannerInstance = new Html5Qrcode('qr-reader', {
+            experimentalFeatures: {
+                useBarCodeDetectorIfSupported: true
+            },
+            verbose: false
+        });
+        const videoConstraints = {
+            facingMode: qrFacingMode,
+            width: { ideal: 1280 },
+            height: { ideal: 720 }
+        };
         try {
-            await qrScannerInstance.start({ facingMode: qrFacingMode }, config, onQRCodeDecoded, () => {});
+            await qrScannerInstance.start(videoConstraints, config, onQRCodeDecoded, () => {});
         } catch (firstErr) {
             // Fallback: try picking first available camera (fixes desktop/laptops rejecting facingMode)
             const cams = await Html5Qrcode.getCameras();
@@ -11470,6 +11518,7 @@ async function startQRCamera() {
                 throw firstErr;
             }
         }
+        setQRZoom(1, document.querySelector('#qr-zoom-bar .qr-zoom-pill'));
         if (statusEl) statusEl.textContent = 'Point camera at any UPI QR code';
     } catch (err) {
         console.warn('Camera start error:', err);
@@ -11541,6 +11590,32 @@ async function switchQRCamera() {
     hapticTap(15);
     qrFacingMode = qrFacingMode === 'environment' ? 'user' : 'environment';
     await startQRCamera();
+}
+
+async function setQRZoom(level, btn) {
+    hapticTap(10);
+    const z = Number(level) || 1;
+    const bar = document.getElementById('qr-zoom-bar');
+    if (bar) {
+        bar.querySelectorAll('.qr-zoom-pill').forEach(el => el.classList.remove('active'));
+    }
+    if (btn) btn.classList.add('active');
+
+    let appliedHardware = false;
+    if (qrScannerInstance && qrScannerInstance.isScanning) {
+        try {
+            await qrScannerInstance.applyVideoConstraints({
+                advanced: [{ zoom: z }]
+            });
+            appliedHardware = true;
+        } catch (e) {
+            appliedHardware = false;
+        }
+    }
+    const video = document.querySelector('#qr-reader video');
+    if (video) {
+        video.style.transform = appliedHardware ? 'scale(1)' : `scale(${z})`;
+    }
 }
 
 async function toggleQRTorch() {
