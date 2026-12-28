@@ -6118,26 +6118,26 @@
                 </div>
             </div>
 
-            <!-- Live Scanner Launch Card (shown when inside Google Apps Script iframe or camera blocked) -->
+            <!-- Camera Fallback Card (100% inside Google Apps Script — zero external links!) -->
             <div id="qr-permission-card" class="qr-permission-card" style="display: none;">
                 <div class="qr-perm-icon"><i class="fa-solid fa-qrcode"></i></div>
-                <h3 id="qr-permission-title">Live QR Scanner Ready</h3>
-                <p id="qr-permission-msg">Google Apps Script iframe me live camera allowed nahi hota. Neeche tap karte hi <b>real live QR scanner</b> (bina photo click kiye) turant khul jayega!</p>
+                <h3 id="qr-permission-title">Scan UPI QR Code</h3>
+                <p id="qr-permission-msg">Yahin se seedha QR scan karein — koi alag link ya tab nahi khulega!</p>
                 <div style="display: flex; flex-direction: column; gap: 10px;">
-                    <a href="https://technojanlogy.github.io/prs-qr-scanner/?scan=1" target="_top" rel="noopener noreferrer" class="upi-btn-primary full-w" style="text-decoration: none;">
-                        <i class="fa-solid fa-camera"></i> Open Live QR Scanner
-                    </a>
-                    <label class="upi-btn-secondary full-w" for="qr-native-cam-input" style="cursor: pointer; background: rgba(255,255,255,0.12); color: #fff; border-color: rgba(255,255,255,0.2);">
-                        <i class="fa-solid fa-image"></i> Quick Snap / Gallery QR
+                    <label class="upi-btn-primary full-w" for="qr-native-cam-input" style="cursor: pointer;">
+                        <i class="fa-solid fa-camera"></i> Scan QR with Camera
                     </label>
                     <input type="file" id="qr-native-cam-input" accept="image/*" capture="environment" style="display: none;" onchange="handleQRImageUpload(event)">
+                    <label class="upi-btn-secondary full-w" for="qr-file-input" style="cursor: pointer; background: rgba(255,255,255,0.12); color: #fff; border-color: rgba(255,255,255,0.2);">
+                        <i class="fa-regular fa-image"></i> Upload QR Screenshot
+                    </label>
                 </div>
                 <div class="qr-perm-alt">
-                    <label class="qr-perm-link" for="qr-file-input">
-                        <i class="fa-regular fa-image"></i> Upload Screenshot
-                    </label>
                     <button type="button" class="qr-perm-link" onclick="closeQRScanner(); openManualUPISheet();">
                         <i class="fa-solid fa-at"></i> Enter UPI ID
+                    </button>
+                    <button type="button" class="qr-perm-link" onclick="closeQRScanner(); showAddTransactionForm();">
+                        <i class="fa-solid fa-pen-to-square"></i> Manual Entry
                     </button>
                 </div>
             </div>
@@ -6581,6 +6581,15 @@
         if (typeof initializeApp === 'function') initializeApp();
         if (typeof openQRScanner === 'function') openQRScanner();
       }, 280);
+    }
+
+    // Add "Change API Key / Reconnect Sheet" control inside Settings for standalone PC & APK
+    const settingsCard = document.querySelector('#settings-section .card-body');
+    if (settingsCard && !document.getElementById('prs-api-settings-block')) {
+      const block = document.createElement('div');
+      block.id = 'prs-api-settings-block';
+      block.innerHTML = '<hr style="border:0; border-top:1px solid var(--border); margin:24px 0;"><div class="form-group"><label class="form-label">Google Sheet Connection (Backend API)</label><p style="font-size:0.84rem; color:var(--text-secondary); margin-bottom:12px;">Connected securely via your Private API Key. Use this only if you regenerate your key in Google Sheets.</p><button type="button" class="btn btn-secondary" onclick="showApkConnectOverlay()"><i class="fa-solid fa-key" style="margin-right:6px;"></i> Update API Key / Sheet URL</button></div>';
+      settingsCard.appendChild(block);
     }
 
     // ---------- SMART ANDROID BACK BUTTON (NO ACCIDENTAL APP CLOSE!) ----------
@@ -11331,14 +11340,14 @@ async function startQRCamera() {
     const permMsg = document.getElementById('qr-permission-msg');
     const frameOverlay = document.getElementById('qr-frame-overlay');
 
-    // Inside Google Apps Script's sandboxed iframe, live camera is blocked by Google —
-    // show the instant 1-tap Live QR Scanner launch card immediately (no dead error toast!).
+    // Inside Google Apps Script's sandboxed iframe, live video getUserMedia is blocked by Google —
+    // show the instant same-page Camera / Gallery QR card (zero external links!).
     if (isInsideSandboxedIframe()) {
         if (frameOverlay) frameOverlay.style.display = 'none';
         if (permCard) permCard.style.display = 'block';
-        if (permTitle) permTitle.textContent = 'Open Live QR Scanner';
+        if (permTitle) permTitle.textContent = 'Scan UPI QR Code';
         if (permMsg) {
-            permMsg.innerHTML = 'Google Apps Script iframe live camera allow nahi karta. Neeche button tap karo — <b>real live camera QR scanner</b> (bina photo click kiye) seedha khulega!';
+            permMsg.innerHTML = 'Yahin se seedha <b>Scan QR with Camera</b> (mobile) ya <b>Upload QR Screenshot</b> (PC/mobile) use karein — koi dusri link nahi khulegi!';
         }
         return;
     }
