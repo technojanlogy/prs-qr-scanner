@@ -5461,6 +5461,74 @@
       padding: 8px 12px !important;
     }
   }
+  /* ============================================================
+   BALANCED 50/50 DASHBOARD CHART GRID + READABLE CATEGORY LEGEND
+   ============================================================ */
+  @media (min-width: 1024px) {
+    .dashboard-grid {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 18px !important;
+    }
+  }
+  .category-chart-body {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 14px !important;
+    min-width: 0 !important;
+  }
+  .category-doughnut-wrap {
+    width: 190px !important;
+    height: 190px !important;
+    max-width: 190px !important;
+    margin: 0 auto !important;
+  }
+  .category-legend-list {
+    width: 100% !important;
+    max-height: 170px !important;
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    padding-right: 4px !important;
+  }
+  @media (max-width: 520px) {
+    .category-legend-list {
+      grid-template-columns: 1fr !important;
+    }
+  }
+  .cat-legend-item {
+    padding: 7px 10px !important;
+    min-width: 0 !important;
+  }
+  .cat-legend-name {
+    font-size: 0.78rem !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+  }
+
+  /* ============================================================
+   MATHEMATICALLY FIXED ACCOUNTS GRID (ZERO WIDTH SHRINK EVER!)
+   ============================================================ */
+  .accounts-grid {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 18px !important;
+    width: 100% !important;
+    align-items: stretch !important;
+  }
+  @media (max-width: 1180px) {
+    .accounts-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+  }
+  @media (max-width: 768px) {
+    .accounts-grid {
+      grid-template-columns: 1fr !important;
+      gap: 14px !important;
+    }
+  }
 </style>
   <link rel="manifest" href="./manifest.json">
   <meta name="theme-color" content="#0F172A">
