@@ -5312,6 +5312,129 @@
     color: #F1F5F9 !important;
     background: #1E293B !important;
   }
+  /* ============================================================
+   COMPACT, SCREEN-OPTIMIZED NEW ENTRY MODAL & GLOBAL UI
+   ============================================================ */
+  #add-transaction-form .modal-container {
+    max-width: 470px !important;
+    max-height: 94vh !important;
+    border-radius: 22px !important;
+  }
+  #add-transaction-form .modal-header {
+    padding: 12px 18px !important;
+  }
+  #add-transaction-form .modal-body {
+    padding: 12px 18px !important;
+  }
+  #add-transaction-form .modal-footer {
+    padding: 12px 18px !important;
+  }
+  #txn-form {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 10px !important;
+  }
+  #txn-form > * {
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+  }
+  #txn-form .form-label {
+    font-size: 0.74rem !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.04em !important;
+    color: var(--text-secondary) !important;
+    margin-bottom: 4px !important;
+  }
+  #txn-form .transaction-type-tabs {
+    margin-bottom: 0 !important;
+    padding: 4px !important;
+    border-radius: 14px !important;
+  }
+  #txn-form .type-tab {
+    padding: 8px 10px !important;
+    font-size: 0.85rem !important;
+    border-radius: 10px !important;
+    border: none !important;
+    outline: none !important;
+    background: transparent !important;
+  }
+  #txn-form #transfer-to-section {
+    padding: 10px 12px !important;
+    margin-bottom: 0 !important;
+    border-radius: 14px !important;
+    gap: 8px !important;
+  }
+  #txn-form .transfer-dest-tabs {
+    padding: 3px !important;
+    border-radius: 11px !important;
+  }
+  #txn-form .dest-tab {
+    padding: 6px 10px !important;
+    font-size: 0.8rem !important;
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+  }
+  #txn-form .form-control,
+  #txn-form .form-control.ts-wrapper {
+    padding: 8px 12px !important;
+    font-size: 0.88rem !important;
+    border-radius: 11px !important;
+  }
+  #txn-form #transaction-description {
+    min-height: 40px !important;
+    height: 40px !important;
+    padding: 8px 12px !important;
+    resize: none !important;
+  }
+  #txn-form .quick-amount-chips {
+    margin-top: -2px !important;
+    gap: 6px !important;
+  }
+  #txn-form .amount-chip {
+    padding: 4px 10px !important;
+    font-size: 0.72rem !important;
+  }
+
+  /* Compact Overall Desktop & Tablet Workspace Spacing */
+  @media (min-width: 769px) {
+    .page-content {
+      padding: 18px 22px 32px 22px !important;
+    }
+    .section-header {
+      margin-bottom: 14px !important;
+    }
+    .section-title {
+      font-size: 1.4rem !important;
+    }
+    .kpi-grid {
+      gap: 14px !important;
+    }
+    .kpi-card {
+      padding: 16px 18px 14px !important;
+      border-radius: 18px !important;
+    }
+    .dashboard-grid {
+      gap: 16px !important;
+    }
+    .card {
+      border-radius: 18px !important;
+    }
+    .upi-quick-actions {
+      gap: 10px !important;
+      margin-bottom: 14px !important;
+    }
+    .upi-action-card {
+      padding: 11px 14px !important;
+      border-radius: 15px !important;
+    }
+    .recent-merchants-bar {
+      margin-bottom: 14px !important;
+      padding: 8px 12px !important;
+    }
+  }
 </style>
   <link rel="manifest" href="./manifest.json">
   <meta name="theme-color" content="#0F172A">
@@ -12619,6 +12742,19 @@ async function loginWithBiometric() {
         if (msg) msg.innerHTML = '<div style="color:#FCD34D; font-size:0.8rem;">Fingerprint verify nahi hua — apna 4-digit PIN daalein.</div>';
     }
 }
+
+// Auto-close any open TomSelect dropdown when user scrolls the page or modal
+// (ignores scrolling INSIDE the dropdown list itself!)
+document.addEventListener('scroll', function(e) {
+    if (e && e.target && e.target.closest && e.target.closest('.ts-dropdown')) return;
+    if (typeof tsInstances !== 'undefined') {
+        Object.values(tsInstances).forEach(inst => {
+            if (inst && inst.isOpen && typeof inst.close === 'function') {
+                inst.close();
+            }
+        });
+    }
+}, true);
 
 document.addEventListener('DOMContentLoaded', () => {
     setTimeout(renderRecentMerchants, 400);
