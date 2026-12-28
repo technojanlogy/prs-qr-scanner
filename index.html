@@ -5092,18 +5092,56 @@
     transition: transform 0.2s ease;
   }
   /* ============================================================
-   CLEAN WIDE TOM SELECT DROPDOWN (NO 3-LINE SQUISHING!)
+   CLEAN WIDE TOM SELECT DROPDOWN + SINGLE-LINE FILTER BAR
    ============================================================ */
   .filters-bar {
     position: relative;
     z-index: 40;
     overflow: visible !important;
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: flex-end !important;
+    gap: 10px !important;
+    padding: 16px 18px !important;
   }
-  .filters-bar .ts-wrapper {
-    min-width: 190px !important;
+  .filters-bar .form-group {
+    margin-bottom: 0 !important;
+    min-width: 0 !important;
   }
+  /* Compact Type */
+  .filters-bar .form-group:nth-child(1),
+  .filters-bar .form-group:nth-child(1) .ts-wrapper {
+    width: 122px !important;
+    min-width: 122px !important;
+    flex: 0 0 122px !important;
+  }
+  /* Compact Category */
+  .filters-bar .form-group:nth-child(2),
+  .filters-bar .form-group:nth-child(2) .ts-wrapper {
+    width: 152px !important;
+    min-width: 152px !important;
+    flex: 0 0 152px !important;
+  }
+  /* Wide Account */
+  .filters-bar .form-group:nth-child(3),
   .filters-bar .form-group:nth-child(3) .ts-wrapper {
-    min-width: 225px !important;
+    width: 210px !important;
+    min-width: 210px !important;
+    flex: 0 0 210px !important;
+  }
+  /* Compact Date Range */
+  .filters-bar input[type="date"] {
+    width: 136px !important;
+    min-width: 136px !important;
+    padding: 9px 10px !important;
+    font-size: 0.82rem !important;
+  }
+  /* Keep Clear + Export crisp on same row */
+  .filters-bar .btn {
+    white-space: nowrap !important;
+    height: 40px !important;
+    padding: 0 14px !important;
+    flex-shrink: 0 !important;
   }
   .ts-dropdown {
     min-width: 280px !important;
@@ -5145,11 +5183,44 @@
     background: var(--brand-surface) !important;
     color: var(--brand) !important;
   }
+
+  /* Fix New Entry Modal: No double borders, no black focus ring, clean padding */
+  .modal-body .ts-wrapper.single .ts-control {
+    border: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+    padding: 0 !important;
+    min-height: 0 !important;
+  }
+  .modal-body .form-control.ts-wrapper {
+    padding: 10px 14px !important;
+    border-radius: 12px !important;
+  }
+  .type-tab,
+  .type-tab:focus,
+  .type-tab:active,
+  .dest-tab:focus {
+    outline: none !important;
+    box-shadow: none !important;
+    -webkit-tap-highlight-color: transparent !important;
+  }
+  .modal-container {
+    width: calc(100% - 20px) !important;
+    max-width: 500px !important;
+    margin: 0 auto !important;
+  }
+  .modal-body {
+    padding: 16px 18px !important;
+  }
   @media (max-width: 768px) {
+    .filters-bar .form-group:nth-child(1),
+    .filters-bar .form-group:nth-child(2),
+    .filters-bar .form-group:nth-child(3),
     .filters-bar .ts-wrapper,
-    .filters-bar .form-group:nth-child(3) .ts-wrapper {
-      min-width: 100% !important;
+    .filters-bar input[type="date"] {
       width: 100% !important;
+      min-width: 100% !important;
+      flex: 1 1 100% !important;
     }
     .ts-dropdown {
       min-width: 100% !important;
@@ -8927,6 +8998,30 @@ function showAddTransactionForm() {
     const modal = document.getElementById('add-transaction-form');
     modal.classList.remove('hidden');
     modal.classList.add('flex');
+
+    // Always ensure Accounts & Categories dropdowns are freshly populated!
+    if (dashboardData && Array.isArray(dashboardData.accounts) && dashboardData.accounts.length > 0) {
+        populateAccountDropdowns(dashboardData.accounts);
+    } else if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run
+            .withSuccessHandler(accs => {
+                if (Array.isArray(accs) && accs.length > 0) {
+                    dashboardData = dashboardData || {};
+                    dashboardData.accounts = accs;
+                    populateAccountDropdowns(accs);
+                }
+            })
+            .getAccounts();
+    }
+
+    if (typeof updateTransactionForm === 'function') {
+        updateTransactionForm();
+    }
+
+    const dateInput = document.getElementById('transaction-date');
+    if (dateInput && !dateInput.value && typeof getTodayISO === 'function') {
+        dateInput.value = getTodayISO();
+    }
 }
 
 // Window hide function defined at the end of the script handles this now
