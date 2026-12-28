@@ -350,10 +350,11 @@
     display: flex;
     flex-direction: column;
     transition: width var(--ease-normal);
-    z-index: 50;
+    z-index: 120;
     position: relative;
     flex-shrink: 0;
     overflow: hidden;
+    pointer-events: auto;
   }
 
   .sidebar.collapsed {
@@ -5140,20 +5141,20 @@
                 <!-- Core Modules -->
                 <div class="nav-group">
                     <div class="nav-group-label">Core</div>
-                    <a href="#" class="nav-item active" onclick="showSection('dashboard', this)">
+                    <a href="#" class="nav-item active" onclick="showSection('dashboard', this); return false;">
                         <i class="fa-solid fa-chart-pie"></i><span>Dashboard</span>
                     </a>
                     <a href="#" class="nav-item nav-scan-pay" onclick="openQRScanner(); return false;">
                         <i class="fa-solid fa-qrcode"></i><span>Scan &amp; Pay</span>
                         <span class="nav-badge-new">UPI</span>
                     </a>
-                    <a href="#" class="nav-item" onclick="showSection('transactions', this)">
+                    <a href="#" class="nav-item" onclick="showSection('transactions', this); return false;">
                         <i class="fa-solid fa-arrow-right-arrow-left"></i><span>Transactions</span>
                     </a>
-                    <a href="#" class="nav-item" onclick="showSection('accounts', this)">
+                    <a href="#" class="nav-item" onclick="showSection('accounts', this); return false;">
                         <i class="fa-solid fa-building-columns"></i><span>Accounts</span>
                     </a>
-                    <a href="#" class="nav-item" onclick="showSection('monthly', this)">
+                    <a href="#" class="nav-item" onclick="showSection('monthly', this); return false;">
                         <i class="fa-regular fa-calendar-check"></i><span>Monthly Updates</span>
                     </a>
                 </div>
@@ -5161,13 +5162,13 @@
                 <!-- Analysis & Reporting -->
                 <div class="nav-group">
                     <div class="nav-group-label">Intelligence</div>
-                    <a href="#" class="nav-item" onclick="showSection('reports', this)">
+                    <a href="#" class="nav-item" onclick="showSection('reports', this); return false;">
                         <i class="fa-solid fa-file-invoice-dollar"></i><span>Reports</span>
                     </a>
-                    <a href="#" class="nav-item" onclick="showSection('analytics', this)">
+                    <a href="#" class="nav-item" onclick="showSection('analytics', this); return false;">
                         <i class="fa-solid fa-chart-line"></i><span>Analytics <span class="badge badge-info" style="font-size:0.6rem; margin-left:8px">PRO</span></span>
                     </a>
-                    <a href="#" class="nav-item" onclick="showSection('budgets', this)">
+                    <a href="#" class="nav-item" onclick="showSection('budgets', this); return false;">
                         <i class="fa-solid fa-bullseye"></i><span>Budgets <span class="badge badge-info" style="font-size:0.6rem; margin-left:8px">PRO</span></span>
                     </a>
                 </div>
@@ -5175,7 +5176,7 @@
                 <!-- System -->
                 <div class="nav-group">
                     <div class="nav-group-label">System</div>
-                    <a href="#" class="nav-item" onclick="showSection('about', this)">
+                    <a href="#" class="nav-item" onclick="showSection('about', this); return false;">
                         <i class="fa-solid fa-circle-info"></i><span>About OS</span>
                     </a>
                 </div>
@@ -7019,53 +7020,62 @@ function showSection(sectionId, navElement) {
     
     // Show selected section
     const target = document.getElementById(sectionId + '-section');
-    if(target) target.classList.add('active');
+    if (target) target.classList.add('active');
     
-    if(navElement) {
+    if (navElement) {
         navElement.classList.add('active');
         
         // Sync bottom nav if called from desktop sidebar
         const sectionMap = { 'dashboard': 0, 'transactions': 1, 'reports': 2, 'settings': 3 };
         if (sectionMap[sectionId] !== undefined) {
             const bottomNavItems = document.querySelectorAll('.bottom-nav-item');
-            if (bottomNavItems.length > 0) {
+            if (bottomNavItems.length > sectionMap[sectionId]) {
                 updateBottomNav(bottomNavItems[sectionMap[sectionId]]);
             }
         }
     }
-    
-    // Fix for charts initializing in display:none containers
-    if (sectionId === 'accounts') {
-        setTimeout(() => {
-            if (window.accountSparklineQueue && typeof drawSparkline === 'function') {
-                window.accountSparklineQueue.forEach(item => {
-                    drawSparkline(item.id, item.start, item.end, '#ffffff', item.end >= item.start, item.history);
-                });
-            }
-        }, 50);
-    }
-    
-    if (sectionId === 'dashboard' || sectionId === 'reports' || sectionId === 'analytics') {
-        setTimeout(() => {
-            if (typeof sparklineInstances !== 'undefined') {
-                Object.values(sparklineInstances).forEach(chart => {
-                    if (chart && typeof chart.resize === 'function') chart.resize();
-                });
-            }
-        }, 50);
-    }
+
+    // Always scroll new section to top smoothly
+    try {
+        const pageContent = document.querySelector('.page-content');
+        if (pageContent) pageContent.scrollTop = 0;
+        window.scrollTo(0, 0);
+    } catch (e) {}
     
     // Close mobile sidebar if open
     if (window.innerWidth <= 768) {
-        document.getElementById('sidebar').classList.remove('mobile-open');
+        const sb = document.getElementById('sidebar');
+        if (sb) sb.classList.remove('mobile-open');
     }
     
-    // Trigger specific loads
-    if (sectionId === 'budgets' && budgetsList.length === 0) {
-        loadBudgets();
-    }
-    if (sectionId === 'analytics') {
-        renderAnalytics();
+    // Safely run section-specific renders/resizes
+    try {
+        if (sectionId === 'accounts') {
+            setTimeout(() => {
+                if (window.accountSparklineQueue && typeof drawSparkline === 'function') {
+                    window.accountSparklineQueue.forEach(item => {
+                        drawSparkline(item.id, item.start, item.end, '#ffffff', item.end >= item.start, item.history);
+                    });
+                }
+            }, 50);
+        }
+        if (sectionId === 'dashboard' || sectionId === 'reports' || sectionId === 'analytics') {
+            setTimeout(() => {
+                if (typeof sparklineInstances !== 'undefined') {
+                    Object.values(sparklineInstances).forEach(chart => {
+                        if (chart && typeof chart.resize === 'function') chart.resize();
+                    });
+                }
+            }, 50);
+        }
+        if (sectionId === 'budgets' && (typeof budgetsList === 'undefined' || budgetsList.length === 0)) {
+            if (typeof loadBudgets === 'function') loadBudgets();
+        }
+        if (sectionId === 'analytics' && typeof renderAnalytics === 'function') {
+            renderAnalytics();
+        }
+    } catch (e) {
+        console.warn('Section hook error:', e);
     }
 }
 
