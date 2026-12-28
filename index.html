@@ -11502,13 +11502,8 @@ async function startQRCamera() {
             },
             verbose: false
         });
-        const videoConstraints = {
-            facingMode: qrFacingMode,
-            width: { ideal: 1280 },
-            height: { ideal: 720 }
-        };
         try {
-            await qrScannerInstance.start(videoConstraints, config, onQRCodeDecoded, () => {});
+            await qrScannerInstance.start({ facingMode: qrFacingMode }, config, onQRCodeDecoded, () => {});
         } catch (firstErr) {
             // Fallback: try picking first available camera (fixes desktop/laptops rejecting facingMode)
             const cams = await Html5Qrcode.getCameras();
