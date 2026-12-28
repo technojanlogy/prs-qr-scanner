@@ -8620,8 +8620,16 @@ function populateRecentTransactions(transactions) {
         return;
     }
     
-    // Sort transactions by date descending to ensure latest is first
-    const sortedTxs = [...transactions].sort((a,b) => b.date.localeCompare(a.date));
+    // Sort transactions strictly Latest -> Oldest (Date desc, then Timestamp desc, then ID desc)
+    const sortedTxs = [...transactions].sort((a, b) => {
+        const dc = (b.date || '').localeCompare(a.date || '');
+        if (dc !== 0) return dc;
+        if (a.timestamp || b.timestamp) {
+            const tc = (b.timestamp || '').localeCompare(a.timestamp || '');
+            if (tc !== 0) return tc;
+        }
+        return String(b.id || '').localeCompare(String(a.id || ''));
+    });
     
     sortedTxs.slice(0, 5).forEach(tx => {
         const isExpense = tx.type === 'Expense' || (tx.type === 'Transfer' && tx.amount < 0);
@@ -9316,6 +9324,17 @@ function renderTransactionTable() {
     const tbody = document.getElementById('transaction-history-body');
     const mobileBody = document.getElementById('mobile-transactions-body');
     tbody.innerHTML = '';
+    if (Array.isArray(filteredTransactionData) && filteredTransactionData.length > 1) {
+        filteredTransactionData.sort((a, b) => {
+            const dc = (b.date || '').localeCompare(a.date || '');
+            if (dc !== 0) return dc;
+            if (a.timestamp || b.timestamp) {
+                const tc = (b.timestamp || '').localeCompare(a.timestamp || '');
+                if (tc !== 0) return tc;
+            }
+            return String(b.id || '').localeCompare(String(a.id || ''));
+        });
+    }
     if (mobileBody) mobileBody.innerHTML = '';
     
     if (filteredTransactionData.length === 0) {
