@@ -5091,6 +5091,72 @@
   #qr-reader video {
     transition: transform 0.2s ease;
   }
+  /* ============================================================
+   CLEAN WIDE TOM SELECT DROPDOWN (NO 3-LINE SQUISHING!)
+   ============================================================ */
+  .filters-bar {
+    position: relative;
+    z-index: 40;
+    overflow: visible !important;
+  }
+  .filters-bar .ts-wrapper {
+    min-width: 190px !important;
+  }
+  .filters-bar .form-group:nth-child(3) .ts-wrapper {
+    min-width: 225px !important;
+  }
+  .ts-dropdown {
+    min-width: 280px !important;
+    width: max-content !important;
+    max-width: min(92vw, 360px) !important;
+    border-radius: 16px !important;
+    border: 1px solid var(--border) !important;
+    box-shadow: 0 18px 44px rgba(15, 23, 42, 0.16) !important;
+    overflow: hidden !important;
+    margin-top: 6px !important;
+    z-index: 999 !important;
+    background: var(--bg-surface) !important;
+  }
+  .ts-dropdown .ts-dropdown-content {
+    max-height: 310px !important;
+    padding: 4px 0 !important;
+  }
+  .ts-dropdown .optgroup-header {
+    padding: 8px 14px !important;
+    font-size: 0.7rem !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.06em !important;
+    text-transform: uppercase !important;
+    color: var(--brand) !important;
+    background: var(--bg-hover) !important;
+  }
+  .ts-dropdown .option {
+    padding: 10px 14px !important;
+    font-size: 0.86rem !important;
+    font-weight: 600 !important;
+    white-space: nowrap !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    line-height: 1.3 !important;
+  }
+  .ts-dropdown .option.active,
+  .ts-dropdown .option:hover {
+    background: var(--brand-surface) !important;
+    color: var(--brand) !important;
+  }
+  @media (max-width: 768px) {
+    .filters-bar .ts-wrapper,
+    .filters-bar .form-group:nth-child(3) .ts-wrapper {
+      min-width: 100% !important;
+      width: 100% !important;
+    }
+    .ts-dropdown {
+      min-width: 100% !important;
+      width: 100% !important;
+      max-width: 100% !important;
+    }
+  }
 </style>
   <link rel="manifest" href="./manifest.json">
   <meta name="theme-color" content="#0F172A">
@@ -8238,9 +8304,28 @@ function populateAccountsGrid(accounts) {
                 midRowIcon = typeLower.includes('insurance') ? 'fa-shield-halved' : 'fa-chart-line';
             }
 
+            // Bank-Branded Signature Card Colors!
+            let customBankBg = '';
+            if (!typeLower.includes('credit') && !typeLower.includes('loan')) {
+                if (nameLower.includes('hdfc')) customBankBg = 'linear-gradient(135deg, #003A70 0%, #004C8F 65%, #B91C1C 100%)';
+                else if (nameLower.includes('sbi') || nameLower.includes('state bank')) customBankBg = 'linear-gradient(135deg, #1B3B8C 0%, #0066B3 65%, #00A8E8 100%)';
+                else if (nameLower.includes('icici')) customBankBg = 'linear-gradient(135deg, #6E1414 0%, #A61C1C 62%, #EA580C 100%)';
+                else if (nameLower.includes('idfc')) customBankBg = 'linear-gradient(135deg, #5B1424 0%, #9E1B32 70%, #BE123C 100%)';
+                else if (nameLower.includes('axis')) customBankBg = 'linear-gradient(135deg, #5E1238 0%, #97144D 70%, #BE185D 100%)';
+                else if (nameLower.includes('kotak')) customBankBg = 'linear-gradient(135deg, #003366 0%, #8E1722 65%, #DC2626 100%)';
+                else if (nameLower.includes('indusind')) customBankBg = 'linear-gradient(135deg, #4A1020 0%, #832232 68%, #B45309 100%)';
+                else if (nameLower.includes('union')) customBankBg = 'linear-gradient(135deg, #0A2E5C 0%, #1D4ED8 70%, #DC2626 100%)';
+                else if (nameLower.includes('baroda') || nameLower.includes('bob')) customBankBg = 'linear-gradient(135deg, #7C2D12 0%, #C2410C 68%, #EA580C 100%)';
+                else if (nameLower.includes('pnb') || nameLower.includes('punjab')) customBankBg = 'linear-gradient(135deg, #4A0D20 0%, #7A1332 68%, #CA8A04 100%)';
+                else if (nameLower.includes('phonepe')) customBankBg = 'linear-gradient(135deg, #3B0764 0%, #5F259F 68%, #7E22CE 100%)';
+                else if (nameLower.includes('paytm')) customBankBg = 'linear-gradient(135deg, #002970 0%, #00BAF2 100%)';
+                else if (nameLower.includes('upstox')) customBankBg = 'linear-gradient(135deg, #2E1065 0%, #5B21B6 70%, #7C3AED 100%)';
+            }
+
             const card = document.createElement('div');
             card.className = `account-card virtual-card ${vcardTheme} ${typeClass} card animate-slide-up`;
             card.style.animationDelay = `${index * 0.05}s`;
+            if (customBankBg) card.style.setProperty('background', customBankBg, 'important');
             card.style.color = '#FFFFFF';
             card.style.position = 'relative';
             card.style.overflow = 'hidden';
@@ -8620,14 +8705,17 @@ function populateRecentTransactions(transactions) {
         return;
     }
     
-    // Sort transactions strictly Latest -> Oldest (Date desc, then Timestamp desc, then ID desc)
+    // Sort strictly by Column L (Timestamp) DESC first, then Date DESC, then ID DESC
     const sortedTxs = [...transactions].sort((a, b) => {
+        const ta = a.timestamp ? Date.parse(a.timestamp) : 0;
+        const tb = b.timestamp ? Date.parse(b.timestamp) : 0;
+        if (ta || tb) {
+            if (!isNaN(ta) && !isNaN(tb) && tb !== ta) return tb - ta;
+            if (ta && !tb) return -1;
+            if (!ta && tb) return 1;
+        }
         const dc = (b.date || '').localeCompare(a.date || '');
         if (dc !== 0) return dc;
-        if (a.timestamp || b.timestamp) {
-            const tc = (b.timestamp || '').localeCompare(a.timestamp || '');
-            if (tc !== 0) return tc;
-        }
         return String(b.id || '').localeCompare(String(a.id || ''));
     });
     
@@ -9326,12 +9414,15 @@ function renderTransactionTable() {
     tbody.innerHTML = '';
     if (Array.isArray(filteredTransactionData) && filteredTransactionData.length > 1) {
         filteredTransactionData.sort((a, b) => {
+            const ta = a.timestamp ? Date.parse(a.timestamp) : 0;
+            const tb = b.timestamp ? Date.parse(b.timestamp) : 0;
+            if (ta || tb) {
+                if (!isNaN(ta) && !isNaN(tb) && tb !== ta) return tb - ta;
+                if (ta && !tb) return -1;
+                if (!ta && tb) return 1;
+            }
             const dc = (b.date || '').localeCompare(a.date || '');
             if (dc !== 0) return dc;
-            if (a.timestamp || b.timestamp) {
-                const tc = (b.timestamp || '').localeCompare(a.timestamp || '');
-                if (tc !== 0) return tc;
-            }
             return String(b.id || '').localeCompare(String(a.id || ''));
         });
     }
