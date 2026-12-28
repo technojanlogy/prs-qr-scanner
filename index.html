@@ -5157,6 +5157,90 @@
       max-width: 100% !important;
     }
   }
+  /* ============================================================
+   DASHBOARD INSIGHTS POLISH + FULL DARK MODE CONTRAST
+   ============================================================ */
+  #insights-panel,
+  .insights-grid {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)) !important;
+    gap: 14px !important;
+    margin-bottom: 20px !important;
+  }
+  .insight-item {
+    border-radius: 18px !important;
+    padding: 15px 16px !important;
+    border: 1px solid var(--border) !important;
+    box-shadow: var(--shadow-xs) !important;
+    align-items: center !important;
+    gap: 12px !important;
+  }
+  .insight-content h4 {
+    font-size: 0.9rem !important;
+    font-weight: 800 !important;
+    color: var(--text-primary) !important;
+    margin-bottom: 3px !important;
+  }
+  .insight-content p {
+    font-size: 0.8rem !important;
+    color: var(--text-secondary) !important;
+    line-height: 1.4 !important;
+    margin: 0 !important;
+  }
+  [data-theme="dark"] .insight-item {
+    background: #1E293B !important;
+    border-color: rgba(255, 255, 255, 0.1) !important;
+  }
+  [data-theme="dark"] .insight-item.warning {
+    background: rgba(217, 119, 6, 0.16) !important;
+    border-color: rgba(251, 191, 36, 0.32) !important;
+  }
+  [data-theme="dark"] .insight-item.info {
+    background: rgba(2, 132, 199, 0.16) !important;
+    border-color: rgba(56, 189, 248, 0.3) !important;
+  }
+  [data-theme="dark"] .insight-item.success {
+    background: rgba(5, 150, 105, 0.16) !important;
+    border-color: rgba(52, 211, 153, 0.3) !important;
+  }
+  [data-theme="dark"] .insight-item.danger {
+    background: rgba(225, 29, 72, 0.16) !important;
+    border-color: rgba(251, 113, 133, 0.32) !important;
+  }
+  [data-theme="dark"] .insight-content h4 {
+    color: #F8FAFC !important;
+  }
+  [data-theme="dark"] .insight-content p {
+    color: #CBD5E1 !important;
+  }
+  [data-theme="dark"] .text-gray-500,
+  [data-theme="dark"] .text-gray-600,
+  [data-theme="dark"] .text-gray-700,
+  [data-theme="dark"] .text-slate-500,
+  [data-theme="dark"] .text-slate-600,
+  [data-theme="dark"] .card-title span {
+    color: #CBD5E1 !important;
+  }
+  [data-theme="dark"] .text-slate-900,
+  [data-theme="dark"] .text-gray-800,
+  [data-theme="dark"] .text-gray-900,
+  [data-theme="dark"] .summary-value,
+  [data-theme="dark"] .category-center-val {
+    color: #F8FAFC !important;
+  }
+  [data-theme="dark"] .summary-card,
+  [data-theme="dark"] .top-header {
+    background: #111827 !important;
+    border-color: rgba(255, 255, 255, 0.08) !important;
+  }
+  [data-theme="dark"] .ts-dropdown .optgroup-header {
+    background: #0F172A !important;
+    color: #A5B4FC !important;
+  }
+  [data-theme="dark"] .ts-dropdown .option {
+    color: #F1F5F9 !important;
+    background: #1E293B !important;
+  }
 </style>
   <link rel="manifest" href="./manifest.json">
   <meta name="theme-color" content="#0F172A">
@@ -5606,28 +5690,16 @@
                         </div>
                     </div>
 
-                    <!-- Recent Activity and Upcoming Bills -->
-                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
-                        <div class="card lg:col-span-2" style="margin-bottom: 0;">
+                    <!-- Recent Activity (Full Width) -->
+                    <div style="margin-bottom: 28px;">
+                        <div class="card" style="margin-bottom: 0;">
                             <div class="card-header">
                                 <h3 class="card-title"><i class="fa-solid fa-clock-rotate-left text-indigo-500 mr-2"></i> Recent Transactions</h3>
-                                <a href="#" class="card-action text-blue-500 text-sm font-medium" onclick="showSection('transactions', document.querySelectorAll('.nav-item')[1])">View All</a>
+                                <a href="#" class="card-action text-blue-500 text-sm font-medium" onclick="showSection('transactions', document.querySelectorAll('.nav-item')[2]); return false;">View All</a>
                             </div>
                             <div class="card-body recent-transactions-card-body" style="padding: 0 16px 18px 16px;">
                                 <div class="recent-transactions-list" id="recent-transactions-body">
                                     <div style="text-align: center; padding: 24px; color: var(--text-tertiary);">Loading data...</div>
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <!-- Upcoming Bills -->
-                        <div class="card lg:col-span-1" style="margin-bottom: 0;">
-                            <div class="card-header">
-                                <h3 class="card-title"><i class="fa-regular fa-calendar-check text-orange-500 mr-2"></i> Upcoming Bills</h3>
-                            </div>
-                            <div class="card-body" style="padding: 0 24px 24px 24px;">
-                                <div id="upcoming-bills-list">
-                                    <div style="text-align: center; padding: 24px; color: var(--text-tertiary);">Checking...</div>
                                 </div>
                             </div>
                         </div>
