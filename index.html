@@ -5041,10 +5041,20 @@
     display: flex !important;
     flex-direction: column !important;
     justify-content: space-between !important;
-    min-height: 225px !important;
+    height: 255px !important;
+    min-height: 255px !important;
+    max-height: 255px !important;
     margin: 0 !important;
     width: 100% !important;
-    max-width: 440px !important;
+    max-width: 100% !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+  }
+  .account-card.virtual-card canvas {
+    display: block !important;
+    width: 100% !important;
+    height: 44px !important;
+    max-height: 44px !important;
   }
   @media (max-width: 768px) {
     .accounts-grid {
@@ -5052,8 +5062,9 @@
       gap: 14px !important;
     }
     .account-card.virtual-card {
-      max-width: 100% !important;
-      min-height: 205px !important;
+      height: 242px !important;
+      min-height: 242px !important;
+      max-height: 242px !important;
     }
   }
   /* ============================================================
