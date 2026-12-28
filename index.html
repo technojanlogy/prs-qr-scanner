@@ -5149,10 +5149,10 @@
     max-width: min(92vw, 360px) !important;
     border-radius: 16px !important;
     border: 1px solid var(--border) !important;
-    box-shadow: 0 18px 44px rgba(15, 23, 42, 0.16) !important;
+    box-shadow: 0 18px 44px rgba(15, 23, 42, 0.22) !important;
     overflow: hidden !important;
     margin-top: 6px !important;
-    z-index: 999 !important;
+    z-index: 3500 !important;
     background: var(--bg-surface) !important;
   }
   .ts-dropdown .ts-dropdown-content {
@@ -8636,17 +8636,25 @@ function initRichDropdown(selectId, brandMap) {
 }
 
 function populateAccountDropdowns(accounts) {
-    const dropdowns = ['transaction-account', 'transaction-to-account', 'filter-account']; // removed monthly
+    const dropdowns = ['transaction-account', 'transaction-to-account', 'filter-account'];
+    if (!Array.isArray(accounts)) return;
     
     dropdowns.forEach(id => {
         const el = document.getElementById(id);
-        if(!el) return;
+        if (!el) return;
+
+        // Destroy existing TomSelect BEFORE modifying <select> innerHTML!
+        if (tsInstances[id]) {
+            try { tsInstances[id].destroy(); } catch (e) {}
+            delete tsInstances[id];
+        }
         
-        const firstOpt = el.options[0].outerHTML;
-        let html = firstOpt;
+        const defaultLabel = id === 'filter-account' ? 'All Accounts'
+            : (id === 'transaction-to-account' ? 'Select Destination Account' : 'Select Account');
+        let html = `<option value="">${defaultLabel}</option>`;
         
         const grouped = accounts.reduce((acc, obj) => {
-            const type = obj.type.includes('Credit') || obj.type.includes('Loan') ? 'Liabilities' : 'Assets';
+            const type = (obj.type || '').includes('Credit') || (obj.type || '').includes('Loan') ? 'Liabilities' : 'Assets';
             if (!acc[type]) acc[type] = [];
             acc[type].push(obj);
             return acc;
@@ -9132,34 +9140,48 @@ function populateTransactionCategoryDropdown(data) {
 }
 
 function updateTransactionForm() {
-    const type = document.getElementById('transaction-type').value;
+    const typeEl = document.getElementById('transaction-type');
+    const type = typeEl ? typeEl.value : 'Expense';
     const transferSection = document.getElementById('transfer-to-section');
     
-    if (type && globalCategories.length > 0) {
-        const filtered = globalCategories.filter(c => c.type === type);
-        populateTransactionCategoryDropdown(filtered);
+    if (type && Array.isArray(globalCategories) && globalCategories.length > 0) {
+        const targetType = String(type).trim().toLowerCase();
+        const filtered = globalCategories.filter(c => String(c.type || '').trim().toLowerCase() === targetType);
+        if (filtered.length > 0) {
+            populateTransactionCategoryDropdown(filtered);
+        } else {
+            // Fallback: fetch from backend if this type wasn't in cache
+            google.script.run.withSuccessHandler(res => {
+                populateTransactionCategoryDropdown(Array.isArray(res) && res.length > 0 ? res : globalCategories);
+            }).getCategories(type);
+        }
     } else if (type) {
-        google.script.run.withSuccessHandler(populateTransactionCategoryDropdown).getCategories(type);
+        google.script.run.withSuccessHandler(res => {
+            populateTransactionCategoryDropdown(Array.isArray(res) ? res : []);
+        }).getCategories(type);
     }
     
-    if (type === 'Transfer') {
-        transferSection.style.display = 'block';
-        
-        // Auto select internal transfer if nothing is selected
-        const checkedRadio = document.querySelector('input[name="transfer-type"]:checked');
-        if (!checkedRadio) {
-            document.getElementById('transfer-to-account-radio').checked = true;
-            toggleTransferToFields();
+    if (transferSection) {
+        if (type === 'Transfer') {
+            transferSection.classList.remove('hidden');
+            transferSection.style.display = 'block';
+            
+            const checkedRadio = document.querySelector('input[name="transfer-type"]:checked');
+            if (!checkedRadio) {
+                const r = document.getElementById('transfer-to-account-radio');
+                if (r) r.checked = true;
+            }
+            if (typeof toggleTransferToFields === 'function') toggleTransferToFields();
+        } else {
+            transferSection.classList.add('hidden');
+            transferSection.style.display = 'none';
+            
+            document.querySelectorAll('input[name="transfer-type"]').forEach(r => r.checked = false);
+            const toAcc = document.getElementById('transaction-to-account');
+            const toExt = document.getElementById('transaction-to-external');
+            if (toAcc) { toAcc.style.display = 'none'; toAcc.removeAttribute('required'); }
+            if (toExt) { toExt.style.display = 'none'; toExt.removeAttribute('required'); }
         }
-    } else {
-        transferSection.style.display = 'none';
-        
-        document.querySelectorAll('input[name="transfer-type"]').forEach(r => r.checked = false);
-        document.getElementById('transaction-to-account').style.display = 'none';
-        document.getElementById('transaction-to-external').style.display = 'none';
-        
-        document.getElementById('transaction-to-account').removeAttribute('required');
-        document.getElementById('transaction-to-external').removeAttribute('required');
     }
 }
 
